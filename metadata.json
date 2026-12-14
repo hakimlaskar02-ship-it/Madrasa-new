@@ -1,0 +1,6 @@
+{
+  "name": "Ali Azgar Siddikia Madrasa",
+  "description": "আলী আজগার সিদ্দিকিয়া মাদ্রাসার সদস্য, মাসিক চাঁদা এবং আয়-ব্যয় ব্যবস্থাপনা অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

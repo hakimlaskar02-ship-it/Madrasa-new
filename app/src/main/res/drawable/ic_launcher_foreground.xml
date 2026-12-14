@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Top Crescent and Star in Gold -->
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M54,23 A5,5 0 1,1 54,33 A4,4 0 1,0 54,23 Z" />
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M57.5,26.5 L58.5,28.5 L60.5,28.5 L59,29.8 L59.5,31.8 L58,30.5 L56.5,31.8 L57,29.8 L55.5,28.5 L57.5,28.5 Z" />
+
+    <!-- Center Mosque Dome -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M54,34 C46,38 41,45 41,55 L67,55 C67,45 62,38 54,34 Z" />
+
+    <!-- Dome Finial Needle -->
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M53,30 L55,30 L55,35 L53,35 Z" />
+
+    <!-- Left Minaret -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M32,32 L34,32 L35,37 L31,37 Z M31,37 L35,37 L35,58 L31,58 Z M30,44 L36,44 L36,46 L30,46 Z" />
+    <!-- Right Minaret -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M74,32 L76,32 L77,37 L73,37 Z M73,37 L77,37 L77,58 L73,58 Z M72,44 L78,44 L78,46 L72,46 Z" />
+
+    <!-- Mosque Arch Structure / Base Portal -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M37,55 L71,55 L71,62 C65,58 43,58 37,62 Z" />
+
+    <!-- Open Quran / Book Emblem at Base -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,64 C49,61 41,61 34,64 L34,74 C41,71 49,71 54,74 Z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M54,64 C59,61 67,61 74,64 L74,74 C67,71 59,71 54,74 Z" />
+    <!-- Book Spine & Ribbon -->
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M53,63 L55,63 L55,75 L53,75 Z" />
+    <!-- Rehal (Book Stand) in Gold -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M38,75 L50,83 L46,85 L34,77 Z M70,75 L58,83 L62,85 L74,77 Z" />
+</vector>

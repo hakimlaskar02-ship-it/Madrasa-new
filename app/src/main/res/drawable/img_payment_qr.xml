@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Card Background -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16,4 H184 A12,12 0 0,1 196,16 V184 A12,12 0 0,1 184,196 H16 A12,12 0 0,1 4,184 V16 A12,12 0 0,1 16,4 Z" />
+
+    <!-- Gold & Deep Emerald Border -->
+    <path
+        android:strokeColor="#064E3B"
+        android:strokeWidth="3"
+        android:fillColor="#00000000"
+        android:pathData="M16,4 H184 A12,12 0 0,1 196,16 V184 A12,12 0 0,1 184,196 H16 A12,12 0 0,1 4,184 V16 A12,12 0 0,1 16,4 Z" />
+
+    <!-- Top Left Corner Finder -->
+    <path android:fillColor="#042F2E" android:pathData="M24,24 H64 V64 H24 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M30,30 H58 V58 H30 Z" />
+    <path android:fillColor="#D97706" android:pathData="M36,36 H52 V52 H36 Z" />
+
+    <!-- Top Right Corner Finder -->
+    <path android:fillColor="#042F2E" android:pathData="M136,24 H176 V64 H136 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M142,30 H170 V58 H142 Z" />
+    <path android:fillColor="#D97706" android:pathData="M148,36 H164 V52 H148 Z" />
+
+    <!-- Bottom Left Corner Finder -->
+    <path android:fillColor="#042F2E" android:pathData="M24,136 H64 V176 H24 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M30,142 H58 V170 H30 Z" />
+    <path android:fillColor="#D97706" android:pathData="M36,148 H52 V164 H36 Z" />
+
+    <!-- QR Data Blocks & Modules Matrix -->
+    <!-- Alignment Pattern -->
+    <path android:fillColor="#042F2E" android:pathData="M140,140 H164 V164 H140 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M146,146 H158 V158 H146 Z" />
+    <path android:fillColor="#042F2E" android:pathData="M150,150 H154 V154 H150 Z" />
+
+    <!-- Timing Patterns -->
+    <path android:fillColor="#064E3B" android:pathData="M72,28 H78 V34 H72 Z M84,28 H90 V34 H84 Z M96,28 H102 V34 H96 Z M108,28 H114 V34 H108 Z M120,28 H126 V34 H120 Z" />
+    <path android:fillColor="#064E3B" android:pathData="M28,72 H34 V78 H28 Z M28,84 H34 V90 H28 Z M28,96 H34 V102 H28 Z M28,108 H34 V114 H28 Z M28,120 H34 V126 H28 Z" />
+
+    <!-- Data Pattern Bits -->
+    <path android:fillColor="#0F766E" android:pathData="M74,40 H80 V46 H74 Z M86,40 H96 V46 H86 Z M110,40 H118 V48 H110 Z" />
+    <path android:fillColor="#042F2E" android:pathData="M72,54 H82 V60 H72 Z M92,52 H102 V62 H92 Z M112,54 H124 V60 H112 Z" />
+    <path android:fillColor="#042F2E" android:pathData="M40,74 H54 V80 H40 Z M70,72 H82 V84 H70 Z M90,74 H98 V86 H90 Z M134,72 H146 V80 H134 Z M160,74 H172 V82 H160 Z" />
+    <path android:fillColor="#064E3B" android:pathData="M42,88 H50 V98 H42 Z M62,88 H72 V96 H62 Z M130,86 H142 V98 H130 Z M154,88 H166 V96 H154 Z" />
+    <path android:fillColor="#042F2E" android:pathData="M40,104 H52 V114 H40 Z M64,102 H74 V110 H64 Z M128,104 H138 V114 H128 Z M164,104 H174 V116 H164 Z" />
+    <path android:fillColor="#064E3B" android:pathData="M74,116 H86 V126 H74 Z M104,116 H118 V126 H104 Z M134,120 H144 V128 H134 Z" />
+    <path android:fillColor="#042F2E" android:pathData="M72,134 H84 V144 H72 Z M90,136 H100 V148 H90 Z M108,136 H120 V146 H108 Z" />
+    <path android:fillColor="#0F766E" android:pathData="M76,154 H86 V164 H76 Z M96,156 H112 V164 H96 Z M118,154 H126 V168 H118 Z" />
+
+    <!-- Center Emblem Badge (Madrasa Crescent & UPI) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M84,84 H116 V116 H84 Z" />
+    <path
+        android:strokeColor="#D97706"
+        android:strokeWidth="1.5"
+        android:fillColor="#064E3B"
+        android:pathData="M86,86 H114 V114 H86 Z" />
+    <!-- Golden Crescent in center -->
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M98,92 A8,8 0 1,1 98,108 A6.5,6.5 0 1,0 98,92 Z" />
+    <path
+        android:fillColor="#FEF08A"
+        android:pathData="M104,98 L105,100 L107,100 L105.5,101.5 L106,103 L104.5,102 L103,103 L103.5,101.5 L102,100 L104,100 Z" />
+</vector>
