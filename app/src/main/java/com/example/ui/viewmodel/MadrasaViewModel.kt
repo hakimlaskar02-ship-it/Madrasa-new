@@ -40,12 +40,56 @@ data class DashboardSummary(
     val collectionPercentage: Int = 0
 )
 
-enum class AppThemePreset(val id: String, val title: String) {
-    EMERALD("emerald", "পান্না সবুজ ও সোনালী (Royal Emerald)"),
-    NAVY("navy", "ক্লাসিক নেভি ব্লু (Midnight Navy)"),
-    AMBER("amber", "উষ্ণ আম্বর ও ব্রোঞ্জ (Warm Amber)"),
-    HIGH_CONTRAST("high_contrast", "হাই কনট্রাস্ট স্লেট (High Contrast Slate)")
+enum class AppThemePreset(val id: String, val title: String, val subtitle: String, val isNew: Boolean = false) {
+    ROYAL_TURQUOISE("royal_turquoise", "রাজকীয় ফিরোজা ও সোনালী (Royal Turquoise)", "নতুন সমরকন্দ ফিরোজা ও উজ্জ্বল মুক্তা থিম", isNew = true),
+    EMERALD("emerald", "পান্না সবুজ ও সোনালী (Royal Emerald)", "ঐতিহ্যবাহী সবুজ ও সোনালী থিম"),
+    NAVY("navy", "ক্লাসিক নেভি ব্লু (Midnight Navy)", "গভীর নীল ও সোনালী থিম"),
+    AMBER("amber", "উষ্ণ আম্বর ও ব্রোঞ্জ (Warm Amber)", "উষ্ণ সোনালী ও মরুভূমি থিম"),
+    HIGH_CONTRAST("high_contrast", "হাই কনট্রাস্ট স্লেট (High Contrast Slate)", "অত্যন্ত স্পষ্ট সাদা-কালো ও সবুজ থিম")
 }
+
+data class MonthDueItem(
+    val year: Int,
+    val month: Int,
+    val isPaid: Boolean,
+    val amountPaid: Int,
+    val expectedAmount: Int,
+    val paymentMethod: String,
+    val paymentDate: String,
+    val receiptNote: String
+)
+
+data class MemberDuesSummary(
+    val member: Member,
+    val trackingStartYear: Int,
+    val trackingStartMonth: Int,
+    val paidMonthsCount: Int,
+    val unpaidMonthsCount: Int,
+    val totalPaidAmount: Long,
+    val totalDueAmount: Long,
+    val unpaidMonthsList: List<MonthDueItem>,
+    val allTrackedMonths: List<MonthDueItem>,
+    val lastPaymentDate: String
+)
+
+data class PaidMemberReportEntry(
+    val member: Member,
+    val amountPaid: Int,
+    val paymentMethod: String,
+    val paymentDate: String,
+    val receiptNote: String
+)
+
+data class MonthlyFullReportItem(
+    val year: Int,
+    val month: Int,
+    val totalCollected: Long,
+    val totalExpected: Long,
+    val totalExpenses: Long,
+    val paidEntries: List<PaidMemberReportEntry>,
+    val unpaidMembers: List<Member>,
+    val collectionPercentage: Int
+)
 
 data class PaymentInfo(
     val phonePeNumber: String = "+91 98301 23456",
@@ -60,6 +104,15 @@ data class PaymentInfo(
     val referenceInstruction: String = "ইউপিআই বা ব্যাংকে পাঠানোর সময় রেফারেন্সে সদস্যের নাম বা মোবাইল নম্বর লিখুন।"
 )
 
+data class MadrasaProfile(
+    val name: String = "আল আজগার সিদ্দিকিয়া মাদ্রাসা",
+    val subtitle: String = "সদস্য চাঁদা ও আয়-ব্যয় ব্যবস্থাপনা কমিটি (Kolkata)",
+    val address: String = "কলকাতা, পশ্চিমবঙ্গ, ভারত",
+    val establishedYear: String = "প্রতিষ্ঠিত: ২০২১",
+    val aboutText: String = "দ্বীনি ও নৈতিক শিক্ষার প্রসার এবং সামাজিক কল্যাণমূলক কার্যক্রমে নিবেদিত একটি ঐতিহ্যবাহী ইসলামী শিক্ষা প্রতিষ্ঠান।",
+    val photoUrl: String = ""
+)
+
 class MadrasaViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: MadrasaRepository
@@ -67,15 +120,25 @@ class MadrasaViewModel(application: Application) : AndroidViewModel(application)
     val syncStatus: StateFlow<CloudSyncStatus>
     private val prefs = application.getSharedPreferences("madrasa_prefs", Context.MODE_PRIVATE)
 
-    // Theme preset
+    // Theme preset & Dark/Light Luxury Mode (default: Dark Luxury Emerald + Royal Gold)
     private val _themePreset = MutableStateFlow(
         AppThemePreset.values().find { it.id == prefs.getString("theme_preset", "emerald") } ?: AppThemePreset.EMERALD
     )
     val themePreset: StateFlow<AppThemePreset> = _themePreset.asStateFlow()
 
+    private val _isDarkMode = MutableStateFlow(
+        prefs.getBoolean("is_dark_mode", true)
+    )
+    val isDarkMode: StateFlow<Boolean> = _isDarkMode.asStateFlow()
+
     fun setThemePreset(preset: AppThemePreset) {
         _themePreset.value = preset
         prefs.edit().putString("theme_preset", preset.id).apply()
+    }
+
+    fun setDarkMode(enabled: Boolean) {
+        _isDarkMode.value = enabled
+        prefs.edit().putBoolean("is_dark_mode", enabled).apply()
     }
 
     // Admin authorization state
@@ -143,6 +206,20 @@ class MadrasaViewModel(application: Application) : AndroidViewModel(application)
     )
     val paymentInfo: StateFlow<PaymentInfo> = _paymentInfo.asStateFlow()
 
+    // Institution Profile & Real Building Photo (synced via Firestore & cached in SharedPreferences)
+    private val _madrasaProfile = MutableStateFlow(
+        MadrasaProfile(
+            name = prefs.getString("inst_name", null)?.ifBlank { null } ?: "আল আজগার সিদ্দিকিয়া মাদ্রাসা",
+            subtitle = prefs.getString("inst_subtitle", null)?.ifBlank { null } ?: "সদস্য চাঁদা ও আয়-ব্যয় ব্যবস্থাপনা কমিটি (Kolkata)",
+            address = prefs.getString("inst_address", null)?.ifBlank { null } ?: "কলকাতা, পশ্চিমবঙ্গ, ভারত",
+            establishedYear = prefs.getString("inst_established", null)?.ifBlank { null } ?: "প্রতিষ্ঠিত: ২০২১",
+            aboutText = prefs.getString("inst_about", null)?.ifBlank { null }
+                ?: "দ্বীনি ও নৈতিক শিক্ষার প্রসার এবং সামাজিক কল্যাণমূলক কার্যক্রমে নিবেদিত একটি ঐতিহ্যবাহী ইসলামী শিক্ষা প্রতিষ্ঠান।",
+            photoUrl = prefs.getString("inst_photo_url", "") ?: ""
+        )
+    )
+    val madrasaProfile: StateFlow<MadrasaProfile> = _madrasaProfile.asStateFlow()
+
     // Quote rotation index
     private val _quoteIndex = MutableStateFlow(0)
     val quoteIndex: StateFlow<Int> = _quoteIndex.asStateFlow()
@@ -161,6 +238,15 @@ class MadrasaViewModel(application: Application) : AndroidViewModel(application)
             syncManager.livePaymentInfo.collect { live ->
                 if (live != null) {
                     _paymentInfo.value = live
+                }
+            }
+        }
+        // Listen to live institution profile & real photo synced across all devices
+        viewModelScope.launch {
+            syncManager.liveMadrasaProfile.collect { liveProfile ->
+                if (liveProfile != null) {
+                    _madrasaProfile.value = liveProfile
+                    saveMadrasaProfileToPrefs(liveProfile)
                 }
             }
         }
@@ -258,6 +344,193 @@ class MadrasaViewModel(application: Application) : AndroidViewModel(application)
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DashboardSummary())
 
+    // Per-member full dues summary across all tracked months (from joinedDate / earliest record to current month)
+    val memberDuesSummaries: StateFlow<Map<Long, MemberDuesSummary>> = combine(
+        members,
+        allDues
+    ) { memberList, allDuesList ->
+        val cal = Calendar.getInstance()
+        val nowYear = cal.get(Calendar.YEAR)
+        val nowMonth = cal.get(Calendar.MONTH) + 1
+        val nowYm = nowYear * 12 + (nowMonth - 1)
+
+        val validMemberIds = memberList.map { it.id }.toSet()
+        val validAllDues = allDuesList.filter { it.memberId in validMemberIds }
+        val earliestAppYm = validAllDues.minOfOrNull { it.year * 12 + (it.month - 1) }
+
+        val duesByMember = validAllDues.groupBy { it.memberId }
+
+        memberList.associate { member ->
+            val mDues = duesByMember[member.id].orEmpty()
+            val duesByYm = mDues.associateBy { it.year * 12 + (it.month - 1) }
+            val earliestMemberYm = mDues.minOfOrNull { it.year * 12 + (it.month - 1) }
+            val joinYm = parseJoinedYearMonth(member.joinedDate)
+
+            val rawStartYm = when {
+                joinYm != null && earliestMemberYm != null -> minOf(joinYm, earliestMemberYm)
+                joinYm != null -> joinYm
+                earliestMemberYm != null -> earliestMemberYm
+                earliestAppYm != null -> maxOf(earliestAppYm, nowYm - 11)
+                else -> nowYm
+            }
+            val startYm = rawStartYm.coerceIn(nowYm - 59, nowYm)
+
+            val trackedMonths = mutableListOf<MonthDueItem>()
+            for (ym in startYm..nowYm) {
+                val y = ym / 12
+                val m = (ym % 12) + 1
+                val rec = duesByYm[ym]
+                val isPaid = rec?.isPaid == true
+                trackedMonths.add(
+                    MonthDueItem(
+                        year = y,
+                        month = m,
+                        isPaid = isPaid,
+                        amountPaid = if (isPaid) (rec?.amountPaid ?: member.monthlyDue) else 0,
+                        expectedAmount = member.monthlyDue,
+                        paymentMethod = rec?.paymentMethod ?: "",
+                        paymentDate = rec?.paymentDate ?: "",
+                        receiptNote = rec?.receiptNote ?: ""
+                    )
+                )
+            }
+
+            // Include any advance paid months beyond nowYm
+            val advancePaidMonths = mDues
+                .filter { (it.year * 12 + (it.month - 1)) > nowYm && it.isPaid }
+                .sortedBy { it.year * 12 + (it.month - 1) }
+                .map { rec ->
+                    MonthDueItem(
+                        year = rec.year,
+                        month = rec.month,
+                        isPaid = true,
+                        amountPaid = rec.amountPaid,
+                        expectedAmount = member.monthlyDue,
+                        paymentMethod = rec.paymentMethod,
+                        paymentDate = rec.paymentDate,
+                        receiptNote = rec.receiptNote
+                    )
+                }
+
+            val combinedMonths = (trackedMonths + advancePaidMonths).sortedByDescending { it.year * 12 + (it.month - 1) }
+            val unpaidList = trackedMonths.filter { !it.isPaid }.sortedBy { it.year * 12 + (it.month - 1) }
+            val paidItems = combinedMonths.filter { it.isPaid }
+
+            val totalPaid = paidItems.sumOf { it.amountPaid.toLong() }
+            val totalDue = unpaidList.size.toLong() * member.monthlyDue.toLong()
+            val lastPayDate = paidItems.firstOrNull { it.paymentDate.isNotBlank() }?.paymentDate ?: ""
+
+            member.id to MemberDuesSummary(
+                member = member,
+                trackingStartYear = startYm / 12,
+                trackingStartMonth = (startYm % 12) + 1,
+                paidMonthsCount = paidItems.size,
+                unpaidMonthsCount = unpaidList.size,
+                totalPaidAmount = totalPaid,
+                totalDueAmount = totalDue,
+                unpaidMonthsList = unpaidList,
+                allTrackedMonths = combinedMonths,
+                lastPaymentDate = lastPayDate
+            )
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    // Full Month-by-Month Report (every tracked month with full Paid list, Unpaid list, Collected & Expenses)
+    val allMonthsReport: StateFlow<List<MonthlyFullReportItem>> = combine(
+        members,
+        allDues,
+        expenses,
+        memberDuesSummaries
+    ) { memberList, allDuesList, expenseList, summariesMap ->
+        if (memberList.isEmpty()) return@combine emptyList()
+
+        val memberById = memberList.associateBy { it.id }
+        val validMemberIds = memberById.keys
+        val validDues = allDuesList.filter { it.memberId in validMemberIds }
+
+        val cal = Calendar.getInstance()
+        val nowYm = cal.get(Calendar.YEAR) * 12 + cal.get(Calendar.MONTH)
+
+        val ymSet = mutableSetOf<Int>()
+        ymSet.add(nowYm)
+        summariesMap.values.forEach { summary ->
+            summary.allTrackedMonths.forEach { item ->
+                ymSet.add(item.year * 12 + (item.month - 1))
+            }
+        }
+        validDues.forEach { d ->
+            ymSet.add(d.year * 12 + (d.month - 1))
+        }
+        expenseList.forEach { exp ->
+            parseJoinedYearMonth(exp.expenseDate)?.let { ym ->
+                ymSet.add(ym)
+            }
+        }
+
+        val duesByYm = validDues.groupBy { it.year * 12 + (it.month - 1) }
+        val expensesByYm = expenseList.groupBy { parseJoinedYearMonth(it.expenseDate) }
+
+        ymSet.sortedDescending().map { ym ->
+            val y = ym / 12
+            val m = (ym % 12) + 1
+            val monthDues = duesByYm[ym].orEmpty()
+            val paidMap = monthDues.filter { it.isPaid }.associateBy { it.memberId }
+
+            val paidEntries = paidMap.values.mapNotNull { rec ->
+                val member = memberById[rec.memberId] ?: return@mapNotNull null
+                PaidMemberReportEntry(
+                    member = member,
+                    amountPaid = if (rec.amountPaid > 0) rec.amountPaid else member.monthlyDue,
+                    paymentMethod = rec.paymentMethod,
+                    paymentDate = rec.paymentDate,
+                    receiptNote = rec.receiptNote
+                )
+            }.sortedBy { it.member.name }
+
+            val unpaidMembers = memberList.filter { member ->
+                if (paidMap.containsKey(member.id)) {
+                    false
+                } else {
+                    val summary = summariesMap[member.id]
+                    val trackedForMonth = summary?.allTrackedMonths?.any { it.year == y && it.month == m } ?: false
+                    trackedForMonth || ym == nowYm
+                }
+            }.sortedBy { it.name }
+
+            val totalCollected = paidEntries.sumOf { it.amountPaid.toLong() }
+            val totalExpected = totalCollected + unpaidMembers.sumOf { it.monthlyDue.toLong() }
+            val totalExpenses = expensesByYm[ym].orEmpty().sumOf { it.amount.toLong() }
+            val totalCount = paidEntries.size + unpaidMembers.size
+            val pct = if (totalCount > 0) ((paidEntries.size * 100.0) / totalCount).toInt() else 0
+
+            MonthlyFullReportItem(
+                year = y,
+                month = m,
+                totalCollected = totalCollected,
+                totalExpected = totalExpected,
+                totalExpenses = totalExpenses,
+                paidEntries = paidEntries,
+                unpaidMembers = unpaidMembers,
+                collectionPercentage = pct
+            )
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private fun parseJoinedYearMonth(dateStr: String): Int? {
+        val trimmed = dateStr.trim()
+        if (trimmed.isBlank()) return null
+        val parts = trimmed.split("-", "/", ".")
+        if (parts.size != 3) return null
+        val p0 = parts[0].toIntOrNull() ?: return null
+        val p1 = parts[1].toIntOrNull() ?: return null
+        val p2 = parts[2].toIntOrNull() ?: return null
+        return when {
+            p2 in 2000..2100 && p1 in 1..12 -> p2 * 12 + (p1 - 1)
+            p0 in 2000..2100 && p1 in 1..12 -> p0 * 12 + (p1 - 1)
+            else -> null
+        }
+    }
+
     fun resetAllDuesToZero() {
         viewModelScope.launch {
             repository.resetAllDues()
@@ -320,9 +593,11 @@ class MadrasaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     // Member CRUD
-    fun addMember(name: String, phone: String, address: String, designation: String, monthlyDue: Int, photoUrl: String = "") {
+    fun addMember(name: String, phone: String, address: String, designation: String, monthlyDue: Int, photoUrl: String = "", joinedDate: String = "") {
         viewModelScope.launch {
-            val dateStr = SimpleDateFormat("dd-MM-yyyy", Locale.US).format(Date())
+            val dateStr = joinedDate.ifBlank {
+                SimpleDateFormat("dd-MM-yyyy", Locale.US).format(Date())
+            }
             val member = Member(
                 name = name,
                 phone = phone,
@@ -375,11 +650,33 @@ class MadrasaViewModel(application: Application) : AndroidViewModel(application)
         receiptNote: String,
         paymentDate: String
     ) {
+        recordDuePaymentForMonth(
+            memberId = memberId,
+            year = _selectedYear.value,
+            month = _selectedMonth.value,
+            amount = amount,
+            isPaid = isPaid,
+            paymentMethod = paymentMethod,
+            receiptNote = receiptNote,
+            paymentDate = paymentDate
+        )
+    }
+
+    fun recordDuePaymentForMonth(
+        memberId: Long,
+        year: Int,
+        month: Int,
+        amount: Int,
+        isPaid: Boolean,
+        paymentMethod: String,
+        receiptNote: String,
+        paymentDate: String
+    ) {
         viewModelScope.launch {
             repository.setDuePaymentStatus(
                 memberId = memberId,
-                year = _selectedYear.value,
-                month = _selectedMonth.value,
+                year = year,
+                month = month,
                 isPaid = isPaid,
                 amount = amount,
                 paymentMethod = paymentMethod,
@@ -522,6 +819,53 @@ class MadrasaViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    // Institution Profile & Real Photo Management
+    private fun saveMadrasaProfileToPrefs(profile: MadrasaProfile) {
+        prefs.edit()
+            .putString("inst_name", profile.name)
+            .putString("inst_subtitle", profile.subtitle)
+            .putString("inst_address", profile.address)
+            .putString("inst_established", profile.establishedYear)
+            .putString("inst_about", profile.aboutText)
+            .putString("inst_photo_url", profile.photoUrl)
+            .apply()
+    }
+
+    fun updateMadrasaProfile(
+        name: String,
+        subtitle: String,
+        address: String,
+        establishedYear: String,
+        aboutText: String,
+        photoUrl: String
+    ) {
+        val updated = MadrasaProfile(
+            name = name.ifBlank { "আল আজগার সিদ্দিকিয়া মাদ্রাসা" },
+            subtitle = subtitle.ifBlank { "সদস্য চাঁদা ও আয়-ব্যয় ব্যবস্থাপনা কমিটি (Kolkata)" },
+            address = address.ifBlank { "কলকাতা, পশ্চিমবঙ্গ, ভারত" },
+            establishedYear = establishedYear.ifBlank { "প্রতিষ্ঠিত: ২০২১" },
+            aboutText = aboutText.ifBlank { "দ্বীনি ও নৈতিক শিক্ষার প্রসার এবং সামাজিক কল্যাণমূলক কার্যক্রমে নিবেদিত একটি ঐতিহ্যবাহী ইসলামী শিক্ষা প্রতিষ্ঠান।" },
+            photoUrl = photoUrl
+        )
+        _madrasaProfile.value = updated
+        saveMadrasaProfileToPrefs(updated)
+        viewModelScope.launch {
+            syncManager.uploadMadrasaProfile(updated)
+        }
+    }
+
+    fun updateMadrasaPhoto(photoUrl: String) {
+        val current = _madrasaProfile.value
+        updateMadrasaProfile(
+            name = current.name,
+            subtitle = current.subtitle,
+            address = current.address,
+            establishedYear = current.establishedYear,
+            aboutText = current.aboutText,
+            photoUrl = photoUrl
+        )
+    }
+
     // Cloud Sync Operations
     fun refreshFromCloud() {
         viewModelScope.launch {
@@ -537,7 +881,8 @@ class MadrasaViewModel(application: Application) : AndroidViewModel(application)
                 expenses = expenses.value,
                 notices = notices.value,
                 projects = projects.value,
-                paymentInfo = _paymentInfo.value
+                paymentInfo = _paymentInfo.value,
+                madrasaProfile = _madrasaProfile.value
             )
         }
     }
@@ -559,6 +904,14 @@ class MadrasaViewModel(application: Application) : AndroidViewModel(application)
             summary = dashboardSummary.value,
             members = members.value,
             dues = currentMonthDues.value,
+            paymentInfo = _paymentInfo.value
+        )
+    }
+
+    fun shareMemberDueToWhatsApp(context: Context, summary: MemberDuesSummary) {
+        ShareStatementUtils.shareMemberDueNotice(
+            context = context,
+            summary = summary,
             paymentInfo = _paymentInfo.value
         )
     }

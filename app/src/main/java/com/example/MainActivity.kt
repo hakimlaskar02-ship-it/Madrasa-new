@@ -23,16 +23,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ui.components.AppBottomNavBar
 import com.example.ui.components.AppScreen
+import com.example.ui.components.ThemePickerDialog
 import com.example.ui.screens.AdminAuthDialog
 import com.example.ui.screens.CloudSyncDialog
 import com.example.ui.screens.DuesScreen
 import com.example.ui.screens.ExpenseFormDialog
 import com.example.ui.screens.ExpensesScreen
+import com.example.ui.screens.FullReportDialog
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.MadrasaMenuSheet
 import com.example.ui.screens.MemberFormDialog
 import com.example.ui.screens.MembersScreen
 import com.example.ui.screens.NoticesProjectsScreen
 import com.example.ui.screens.PaymentQrDialog
+import com.example.ui.theme.LocalMadrasaColors
 import com.example.ui.theme.MadrasaAppTheme
 import com.example.ui.viewmodel.MadrasaViewModel
 import java.text.SimpleDateFormat
@@ -46,7 +50,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewModel: MadrasaViewModel = viewModel()
             val themePreset by viewModel.themePreset.collectAsState()
-            MadrasaAppTheme(themePreset = themePreset) {
+            val isDarkMode by viewModel.isDarkMode.collectAsState()
+            MadrasaAppTheme(themePreset = themePreset, darkTheme = isDarkMode) {
                 MadrasaMainApp(viewModel = viewModel)
             }
         }
@@ -58,20 +63,28 @@ fun MadrasaMainApp(
     viewModel: MadrasaViewModel = viewModel()
 ) {
     var currentScreen by remember { mutableStateOf(AppScreen.HOME) }
+    var showMenuSheet by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
     var showAdminDialog by remember { mutableStateOf(false) }
     var showPaymentQrDialog by remember { mutableStateOf(false) }
     var showQuickAddMemberDialog by remember { mutableStateOf(false) }
     var showQuickAddExpenseDialog by remember { mutableStateOf(false) }
     var showCloudSyncDialog by remember { mutableStateOf(false) }
+    var showFullReportDialog by remember { mutableStateOf(false) }
 
     // Collect states
     val context = LocalContext.current
+    val madrasaColors = LocalMadrasaColors.current
     val isAdmin by viewModel.isAdminMode.collectAsState()
     val syncStatus by viewModel.syncStatus.collectAsState()
     val themePreset by viewModel.themePreset.collectAsState()
+    val isDarkMode by viewModel.isDarkMode.collectAsState()
     val members by viewModel.filteredMembers.collectAsState()
     val rawMembers by viewModel.members.collectAsState()
     val dues by viewModel.currentMonthDues.collectAsState()
+    val allDues by viewModel.allDues.collectAsState()
+    val memberDuesSummaries by viewModel.memberDuesSummaries.collectAsState()
+    val allMonthsReport by viewModel.allMonthsReport.collectAsState()
     val expenses by viewModel.expenses.collectAsState()
     val notices by viewModel.notices.collectAsState()
     val projects by viewModel.projects.collectAsState()
@@ -81,10 +94,12 @@ fun MadrasaMainApp(
     val searchQuery by viewModel.memberSearchQuery.collectAsState()
     val selectedDesignation by viewModel.selectedDesignationFilter.collectAsState()
     val paymentInfo by viewModel.paymentInfo.collectAsState()
+    val madrasaProfile by viewModel.madrasaProfile.collectAsState()
     val quoteIndex by viewModel.quoteIndex.collectAsState()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        containerColor = madrasaColors.headerBg,
         bottomBar = {
             AppBottomNavBar(
                 currentScreen = currentScreen,
@@ -104,6 +119,7 @@ fun MadrasaMainApp(
             ) { screen ->
                 when (screen) {
                     AppScreen.HOME -> HomeScreen(
+                        madrasaProfile = madrasaProfile,
                         summary = dashboardSummary,
                         selectedMonth = selectedMonth,
                         selectedYear = selectedYear,
@@ -111,30 +127,39 @@ fun MadrasaMainApp(
                         projects = projects,
                         isAdmin = isAdmin,
                         quoteIndex = quoteIndex,
+                        onMenuClick = { showMenuSheet = true },
                         onNextQuote = { viewModel.nextQuote() },
                         onAdminClick = { showAdminDialog = true },
+                        onHeroPhotoClick = { showAdminDialog = true },
                         onNavigateScreen = { currentScreen = it },
                         onOpenQrDialog = { showPaymentQrDialog = true },
                         onAddMemberClick = { showQuickAddMemberDialog = true },
                         onAddExpenseClick = { showQuickAddExpenseDialog = true },
-                        syncStatus = syncStatus,
-                        onOpenSyncDialog = { showCloudSyncDialog = true },
-                        currentTheme = themePreset,
-                        onSelectTheme = { viewModel.setThemePreset(it) }
+                        onOpenFullReport = { showFullReportDialog = true },
+                        syncStatus = syncStatus
                     )
 
                     AppScreen.MEMBERS -> MembersScreen(
                         members = members,
+                        memberDuesSummaries = memberDuesSummaries,
+                        allDues = allDues,
                         searchQuery = searchQuery,
                         onSearchQueryChange = { viewModel.setMemberSearchQuery(it) },
                         selectedDesignation = selectedDesignation,
                         onDesignationSelected = { viewModel.setDesignationFilter(it) },
                         isAdmin = isAdmin,
-                        onAddMember = { name, phone, address, desig, due, photoUrl ->
-                            viewModel.addMember(name, phone, address, desig, due, photoUrl)
+                        onAddMember = { name, phone, address, desig, due, photoUrl, joinedDate ->
+                            viewModel.addMember(name, phone, address, desig, due, photoUrl, joinedDate)
                         },
                         onUpdateMember = { viewModel.updateMember(it) },
-                        onDeleteMember = { viewModel.deleteMember(it) }
+                        onDeleteMember = { viewModel.deleteMember(it) },
+                        onRecordDuePaymentForMonth = { memberId, year, month, amount, isPaid, method, note, date ->
+                            viewModel.recordDuePaymentForMonth(memberId, year, month, amount, isPaid, method, note, date)
+                        },
+                        onShareMemberDue = { summary ->
+                            viewModel.shareMemberDueToWhatsApp(context, summary)
+                        },
+                        onOpenFullReport = { showFullReportDialog = true }
                     )
 
                     AppScreen.DUES -> DuesScreen(
@@ -150,7 +175,7 @@ fun MadrasaMainApp(
                         onRecordDuePayment = { memberId, amount, isPaid, method, note, date ->
                             viewModel.recordDuePayment(memberId, amount, isPaid, method, note, date)
                         },
-                        onShareReport = { viewModel.shareReportToWhatsApp(context) }
+                        onShareReport = { showFullReportDialog = true }
                     )
 
                     AppScreen.EXPENSES -> ExpensesScreen(
@@ -183,13 +208,50 @@ fun MadrasaMainApp(
         }
     }
 
+    // Quick Menu Bottom Sheet (from Top-Left Menu button)
+    if (showMenuSheet) {
+        MadrasaMenuSheet(
+            madrasaProfile = madrasaProfile,
+            isAdmin = isAdmin,
+            isDarkMode = isDarkMode,
+            currentTheme = themePreset,
+            syncStatus = syncStatus,
+            onToggleDarkMode = { viewModel.setDarkMode(it) },
+            onOpenThemePicker = { showThemeDialog = true },
+            onOpenFullReport = { showFullReportDialog = true },
+            onOpenQrDialog = { showPaymentQrDialog = true },
+            onOpenCloudSync = { showCloudSyncDialog = true },
+            onOpenAdminSettings = { showAdminDialog = true },
+            onDismiss = { showMenuSheet = false }
+        )
+    }
+
+    // Theme & Dark Mode Picker Dialog
+    if (showThemeDialog) {
+        ThemePickerDialog(
+            currentPreset = themePreset,
+            isDarkMode = isDarkMode,
+            onToggleDarkMode = { viewModel.setDarkMode(it) },
+            onSelect = {
+                viewModel.setThemePreset(it)
+                showThemeDialog = false
+            },
+            onDismiss = { showThemeDialog = false }
+        )
+    }
+
     // Admin Auth Dialog
     if (showAdminDialog) {
         AdminAuthDialog(
             isAdmin = isAdmin,
+            madrasaProfile = madrasaProfile,
             onUnlock = { pin -> viewModel.unlockAdmin(pin) },
             onLock = { viewModel.lockAdmin() },
             onChangePin = { oldPin, newPin -> viewModel.changeAdminPin(oldPin, newPin) },
+            onUpdateMadrasaPhoto = { photoUrl -> viewModel.updateMadrasaPhoto(photoUrl) },
+            onUpdateMadrasaProfile = { name, subtitle, address, est, about, photoUrl ->
+                viewModel.updateMadrasaProfile(name, subtitle, address, est, about, photoUrl)
+            },
             onResetDues = { viewModel.resetAllDuesToZero() },
             onDismiss = { showAdminDialog = false }
         )
@@ -200,6 +262,7 @@ fun MadrasaMainApp(
         PaymentQrDialog(
             paymentInfo = paymentInfo,
             isAdmin = isAdmin,
+            madrasaPhotoUrl = madrasaProfile.photoUrl,
             onDismiss = { showPaymentQrDialog = false },
             onUpdatePaymentSettings = { phonePe, gPay, paytm, upiId, bank, ifsc, bankName, bankBranch ->
                 viewModel.updatePaymentSettings(phonePe, gPay, paytm, upiId, bank, ifsc, bankName, "আলী আজগার সিদ্দিকিয়া মাদ্রাসা পরিচালনা কমিটি", bankBranch)
@@ -209,6 +272,7 @@ fun MadrasaMainApp(
 
     // Quick Add Member Dialog (from Home screen)
     if (showQuickAddMemberDialog) {
+        val todayStr = remember { SimpleDateFormat("dd-MM-yyyy", Locale.US).format(Date()) }
         MemberFormDialog(
             title = "নতুন সদস্য যোগ করুন",
             initialName = "",
@@ -217,9 +281,10 @@ fun MadrasaMainApp(
             initialDesignation = "সাধারণ সদস্য",
             initialDue = 500,
             initialPhotoUrl = "",
+            initialJoinedDate = todayStr,
             onDismiss = { showQuickAddMemberDialog = false },
-            onSave = { name, phone, address, designation, due, photoUrl ->
-                viewModel.addMember(name, phone, address, designation, due, photoUrl)
+            onSave = { name, phone, address, designation, due, photoUrl, joinedDate ->
+                viewModel.addMember(name, phone, address, designation, due, photoUrl, joinedDate)
                 showQuickAddMemberDialog = false
             }
         )
@@ -248,13 +313,31 @@ fun MadrasaMainApp(
         CloudSyncDialog(
             syncStatus = syncStatus,
             isAdmin = isAdmin,
+            madrasaProfile = madrasaProfile,
             onDismiss = { showCloudSyncDialog = false },
             onRefreshFromCloud = { viewModel.refreshFromCloud() },
             onUploadAllToCloud = { viewModel.syncAllToCloud() },
-            onShareReportToWhatsApp = { viewModel.shareReportToWhatsApp(context) },
+            onShareReportToWhatsApp = {
+                showCloudSyncDialog = false
+                showFullReportDialog = true
+            },
             onConfigureFirebase = { pid, key, appid ->
                 viewModel.configureCustomFirebase(pid, key, appid)
             }
+        )
+    }
+
+    // Full All-Months Report, Charts & PDF + WhatsApp Share Dialog
+    if (showFullReportDialog) {
+        FullReportDialog(
+            madrasaProfile = madrasaProfile,
+            summary = dashboardSummary,
+            monthsReport = allMonthsReport,
+            memberSummaries = memberDuesSummaries.values.toList(),
+            paymentInfo = paymentInfo,
+            initialSelectedYear = selectedYear,
+            initialSelectedMonth = selectedMonth,
+            onDismiss = { showFullReportDialog = false }
         )
     }
 }

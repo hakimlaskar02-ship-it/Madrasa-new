@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -108,6 +109,8 @@ fun NoticesProjectsScreen(
     var projectToEdit by remember { mutableStateOf<MadrasaProject?>(null) }
     var projectToDelete by remember { mutableStateOf<MadrasaProject?>(null) }
 
+    val madrasaColors = com.example.ui.theme.LocalMadrasaColors.current
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         floatingActionButton = {
@@ -116,8 +119,8 @@ fun NoticesProjectsScreen(
                     onClick = {
                         if (selectedTab == 0) showAddNoticeDialog = true else showAddProjectDialog = true
                     },
-                    containerColor = Gold500,
-                    contentColor = Emerald900,
+                    containerColor = madrasaColors.fabContainer,
+                    contentColor = madrasaColors.fabContent,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.padding(bottom = 72.dp)
                 ) {
@@ -140,11 +143,16 @@ fun NoticesProjectsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        colors = listOf(madrasaColors.canvasBgTop, madrasaColors.canvasBgBottom)
+                    )
+                )
                 .padding(padding)
         ) {
             // Header Bar
             Surface(
-                color = Emerald900,
+                color = madrasaColors.headerBg,
             ) {
                 Column(
                     modifier = Modifier
@@ -159,7 +167,7 @@ fun NoticesProjectsScreen(
                     )
                     Text(
                         text = "মাদ্রাসার সার্বিক অগ্রগতি, ঘোষণা ও পরিকল্পনা",
-                        color = Gold100,
+                        color = madrasaColors.headerSubtext,
                         fontSize = 12.sp
                     )
                 }
@@ -168,12 +176,12 @@ fun NoticesProjectsScreen(
             // Tabs
             TabRow(
                 selectedTabIndex = selectedTab,
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = Emerald800,
+                containerColor = madrasaColors.cardBg,
+                contentColor = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else MaterialTheme.colorScheme.primary,
                 indicator = { tabPositions ->
                     TabRowDefaults.SecondaryIndicator(
                         Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
-                        color = Emerald800
+                        color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Emerald800
                     )
                 }
             ) {
@@ -206,7 +214,7 @@ fun NoticesProjectsScreen(
                 // Notices Tab
                 if (notices.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize().padding(bottom = 80.dp), contentAlignment = Alignment.Center) {
-                        Text("কোনো সক্রিয় নোটিশ নেই", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("এখনও কোনো তথ্য পাওয়া যায়নি", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     LazyColumn(
@@ -228,7 +236,7 @@ fun NoticesProjectsScreen(
                 // Projects Tab
                 if (projects.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize().padding(bottom = 80.dp), contentAlignment = Alignment.Center) {
-                        Text("কোনো প্রকল্প রেকর্ড পাওয়া যায়নি", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("এখনও কোনো তথ্য পাওয়া যায়নি", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     LazyColumn(
@@ -381,9 +389,11 @@ fun NoticeCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val madrasaColors = com.example.ui.theme.LocalMadrasaColors.current
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = madrasaColors.cardBg),
+        border = androidx.compose.foundation.BorderStroke(1.dp, madrasaColors.cardBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -466,11 +476,11 @@ fun NoticeCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = Gold600, modifier = Modifier.size(18.dp))
+                    IconButton(onClick = onEdit) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = com.example.ui.theme.LuxuryGold, modifier = Modifier.size(19.dp))
                     }
-                    IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = DangerRed, modifier = Modifier.size(18.dp))
+                    IconButton(onClick = onDelete) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = DangerRed, modifier = Modifier.size(19.dp))
                     }
                 }
             }
@@ -485,13 +495,15 @@ fun ProjectCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val madrasaColors = com.example.ui.theme.LocalMadrasaColors.current
     val percentage = if (project.targetAmount > 0) {
         ((project.raisedAmount.toDouble() / project.targetAmount.toDouble()) * 100).toInt()
     } else 0
 
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = madrasaColors.cardBg),
+        border = androidx.compose.foundation.BorderStroke(1.dp, madrasaColors.cardBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -571,7 +583,7 @@ fun ProjectCard(
                         text = BengaliNumberUtils.formatTaka(project.raisedAmount),
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
-                        color = Emerald800
+                        color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryMintGreen else Emerald800
                     )
                 }
 
@@ -581,7 +593,7 @@ fun ProjectCard(
                         text = "${BengaliNumberUtils.formatTaka(project.targetAmount)} (${BengaliNumberUtils.toBengali(percentage)}%)",
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
-                        color = Gold600
+                        color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Gold600
                     )
                 }
             }
@@ -592,11 +604,11 @@ fun ProjectCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = Gold600, modifier = Modifier.size(18.dp))
+                    IconButton(onClick = onEdit) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = com.example.ui.theme.LuxuryGold, modifier = Modifier.size(19.dp))
                     }
-                    IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = DangerRed, modifier = Modifier.size(18.dp))
+                    IconButton(onClick = onDelete) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = DangerRed, modifier = Modifier.size(19.dp))
                     }
                 }
             }

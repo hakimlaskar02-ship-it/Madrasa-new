@@ -49,12 +49,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.ui.components.MadrasaHeaderIdentityBadge
 import com.example.ui.viewmodel.PaymentInfo
 
 @Composable
 fun PaymentQrDialog(
     paymentInfo: PaymentInfo,
     isAdmin: Boolean,
+    madrasaPhotoUrl: String = "",
     onDismiss: () -> Unit,
     onUpdatePaymentSettings: (phonePe: String, gPay: String, paytm: String, upiId: String, bankAccount: String, bankIfsc: String, bankName: String, bankBranch: String) -> Unit
 ) {
@@ -76,18 +78,28 @@ fun PaymentQrDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Text(
-                        text = "চাঁদা ও অনুদান পরিশোধ",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        color = MaterialTheme.colorScheme.onSurface
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    MadrasaHeaderIdentityBadge(
+                        photoUrl = madrasaPhotoUrl,
+                        size = 38.dp
                     )
-                    Text(
-                        text = "PhonePe • Google Pay • Paytm • Bank (Kolkata)",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            text = "চাঁদা ও অনুদান পরিশোধ",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 17.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "PhonePe • Google Pay • Paytm • Bank",
+                            fontSize = 10.5.sp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
 
                 if (isAdmin) {
@@ -240,8 +252,7 @@ fun PaymentQrDialog(
                                     )
                                 }
                                 IconButton(
-                                    onClick = { copyToClipboard(paymentInfo.bankAccountNumber, "ব্যাংক একাউন্ট নম্বর") },
-                                    modifier = Modifier.size(32.dp)
+                                    onClick = { copyToClipboard(paymentInfo.bankAccountNumber, "ব্যাংক একাউন্ট নম্বর") }
                                 ) {
                                     Icon(
                                         Icons.Default.ContentCopy,

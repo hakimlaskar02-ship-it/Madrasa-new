@@ -1,8 +1,14 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Campaign
@@ -18,21 +24,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.Emerald800
-import com.example.ui.theme.Emerald900
-import com.example.ui.theme.Gold100
-import com.example.ui.theme.Gold400
-import com.example.ui.theme.Gold500
-import com.example.ui.theme.Gold600
-import com.example.ui.theme.Teal900
+import com.example.ui.theme.LocalMadrasaColors
+import com.example.ui.theme.LuxuryBrightGold
+import com.example.ui.theme.LuxuryCreamWhite
+import com.example.ui.theme.LuxuryForestGreen
+import com.example.ui.theme.LuxuryGold
 
 enum class AppScreen(
     val titleBengali: String,
@@ -52,39 +59,68 @@ fun AppBottomNavBar(
     onScreenSelected: (AppScreen) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    NavigationBar(
+    val madrasaColors = LocalMadrasaColors.current
+    Surface(
         modifier = modifier,
-        windowInsets = WindowInsets.navigationBars,
-        containerColor = Emerald900,
-        contentColor = Color.White
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        color = madrasaColors.navBarBg,
+        shadowElevation = 14.dp
     ) {
-        AppScreen.values().forEach { screen ->
-            val isSelected = currentScreen == screen
-            NavigationBarItem(
-                selected = isSelected,
-                onClick = { onScreenSelected(screen) },
-                icon = {
-                    Icon(
-                        imageVector = if (isSelected) screen.selectedIcon else screen.unselectedIcon,
-                        contentDescription = screen.titleBengali,
-                        modifier = Modifier.size(22.dp)
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Subtle top golden glow hairline
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.2.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                LuxuryGold.copy(alpha = 0.65f),
+                                LuxuryBrightGold.copy(alpha = 0.9f),
+                                LuxuryGold.copy(alpha = 0.65f),
+                                Color.Transparent
+                            )
+                        )
                     )
-                },
-                label = {
-                    Text(
-                        text = screen.titleBengali,
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                    )
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Emerald900,
-                    selectedTextColor = Gold400,
-                    indicatorColor = Gold400,
-                    unselectedIconColor = Color.White.copy(alpha = 0.65f),
-                    unselectedTextColor = Color.White.copy(alpha = 0.65f)
-                )
             )
+            NavigationBar(
+                windowInsets = WindowInsets.navigationBars,
+                containerColor = Color.Transparent,
+                contentColor = LuxuryCreamWhite,
+                tonalElevation = 0.dp
+            ) {
+                AppScreen.values().forEach { screen ->
+                    val isSelected = currentScreen == screen
+                    NavigationBarItem(
+                        selected = isSelected,
+                        onClick = { onScreenSelected(screen) },
+                        icon = {
+                            Icon(
+                                imageVector = if (isSelected) screen.selectedIcon else screen.unselectedIcon,
+                                contentDescription = screen.titleBengali,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = screen.titleBengali,
+                                fontSize = 10.5.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                            )
+                        },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = LuxuryForestGreen,
+                            selectedTextColor = LuxuryBrightGold,
+                            indicatorColor = LuxuryBrightGold,
+                            unselectedIconColor = LuxuryCreamWhite.copy(alpha = 0.78f),
+                            unselectedTextColor = LuxuryCreamWhite.copy(alpha = 0.78f)
+                        )
+                    )
+                }
+            }
         }
     }
 }

@@ -111,14 +111,16 @@ fun ExpensesScreen(
 
     val totalAmount = expenses.sumOf { it.amount.toLong() }
 
+    val madrasaColors = com.example.ui.theme.LocalMadrasaColors.current
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         floatingActionButton = {
             if (isAdmin) {
                 FloatingActionButton(
                     onClick = { showAddDialog = true },
-                    containerColor = Color(0xFFD97706),
-                    contentColor = Color.White,
+                    containerColor = madrasaColors.fabContainer,
+                    contentColor = madrasaColors.fabContent,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.padding(bottom = 72.dp)
                 ) {
@@ -137,11 +139,16 @@ fun ExpensesScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        colors = listOf(madrasaColors.canvasBgTop, madrasaColors.canvasBgBottom)
+                    )
+                )
                 .padding(padding)
         ) {
             // Header Bar with deep contrast
             Surface(
-                color = Color(0xFF041810),
+                color = madrasaColors.headerBg,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -161,7 +168,7 @@ fun ExpensesScreen(
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "মোট ব্যয়: ${BengaliNumberUtils.formatTaka(totalAmount)}",
-                            color = Color(0xFFFDE047),
+                            color = madrasaColors.headerAccent,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -170,8 +177,8 @@ fun ExpensesScreen(
                     if (isAdmin) {
                         Surface(
                             shape = RoundedCornerShape(20.dp),
-                            color = Color(0xFFD97706).copy(alpha = 0.35f),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFDE047).copy(alpha = 0.6f))
+                            color = madrasaColors.fabContainer.copy(alpha = 0.35f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, madrasaColors.headerAccent.copy(alpha = 0.6f))
                         ) {
                             Text(
                                 text = "অ্যাডমিন মোড",
@@ -227,7 +234,7 @@ fun ExpensesScreen(
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "কোনো ব্যয়ের হিসাব পাওয়া যায়নি",
+                            text = "এখনও কোনো তথ্য পাওয়া যায়নি",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -391,9 +398,11 @@ fun ExpenseCard(
     onDelete: () -> Unit,
     onViewReceipt: () -> Unit
 ) {
+    val madrasaColors = com.example.ui.theme.LocalMadrasaColors.current
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = madrasaColors.cardBg),
+        border = androidx.compose.foundation.BorderStroke(1.dp, madrasaColors.cardBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -491,19 +500,19 @@ fun ExpenseCard(
                         text = BengaliNumberUtils.formatTaka(expense.amount),
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
-                        color = Color(0xFFD97706)
+                        color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Color(0xFFD97706)
                     )
                 }
             }
 
             if (isAdmin) {
-                Spacer(modifier = Modifier.width(6.dp))
+                Spacer(modifier = Modifier.width(2.dp))
                 Row {
-                    IconButton(onClick = onEdit, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = Color(0xFFD97706), modifier = Modifier.size(18.dp))
+                    IconButton(onClick = onEdit) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = com.example.ui.theme.LuxuryGold, modifier = Modifier.size(19.dp))
                     }
-                    IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = DangerRed, modifier = Modifier.size(18.dp))
+                    IconButton(onClick = onDelete) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = DangerRed, modifier = Modifier.size(19.dp))
                     }
                 }
             }

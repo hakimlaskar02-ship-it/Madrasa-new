@@ -52,12 +52,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.sync.CloudSyncStatus
+import com.example.ui.components.MadrasaHeaderIdentityBadge
 import com.example.ui.theme.DangerRed
+import com.example.ui.theme.LocalMadrasaColors
+import com.example.ui.util.SmartImage
+import com.example.ui.viewmodel.MadrasaProfile
 import com.example.ui.theme.Emerald100
 import com.example.ui.theme.Emerald700
 import com.example.ui.theme.Emerald800
@@ -72,6 +77,7 @@ import com.example.ui.theme.SuccessGreen
 fun CloudSyncDialog(
     syncStatus: CloudSyncStatus,
     isAdmin: Boolean,
+    madrasaProfile: MadrasaProfile = MadrasaProfile(),
     onDismiss: () -> Unit,
     onRefreshFromCloud: () -> Unit,
     onUploadAllToCloud: () -> Unit,
@@ -79,6 +85,7 @@ fun CloudSyncDialog(
     onConfigureFirebase: (projectId: String, apiKey: String, appId: String) -> Boolean
 ) {
     val context = LocalContext.current
+    val madrasaColors = LocalMadrasaColors.current
     var showConfigFields by remember { mutableStateOf(false) }
     var projectId by remember { mutableStateOf("") }
     var apiKey by remember { mutableStateOf("") }
@@ -131,35 +138,99 @@ fun CloudSyncDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                // App Profile / Institutional Identity Card
+                Card(
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = madrasaColors.headerBg),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        if (madrasaProfile.photoUrl.isNotBlank()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(104.dp)
+                            ) {
+                                SmartImage(
+                                    model = madrasaProfile.photoUrl,
+                                    contentDescription = madrasaProfile.name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxWidth().height(104.dp)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(104.dp)
+                                        .background(
+                                            androidx.compose.ui.graphics.Brush.verticalGradient(
+                                                colors = listOf(Color.Transparent, madrasaColors.headerBg.copy(alpha = 0.88f))
+                                            )
+                                        )
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            MadrasaHeaderIdentityBadge(
+                                photoUrl = madrasaProfile.photoUrl,
+                                size = 44.dp
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = madrasaProfile.name,
+                                    color = madrasaColors.headerAccent,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp
+                                )
+                                Text(
+                                    text = madrasaProfile.address,
+                                    color = Color.White.copy(alpha = 0.88f),
+                                    fontSize = 11.sp
+                                )
+                                Text(
+                                    text = madrasaProfile.establishedYear,
+                                    color = madrasaColors.headerSubtext.copy(alpha = 0.85f),
+                                    fontSize = 10.5.sp
+                                )
+                            }
+                        }
+                    }
+                }
+
                 // Sync Status Banner
                 val (statusBg, statusBorder, statusText, statusSubtext, statusIconTint) = when (syncStatus) {
                     is CloudSyncStatus.Connected -> Tuple5(
-                        Color(0xFFE8F5E9),
+                        if (madrasaColors.isDark) Color(0xFF063827) else Color(0xFFE8F5E9),
                         SuccessGreen.copy(alpha = 0.5f),
                         "🟢 লাইভ ক্লাউড ডাটাবেজ সক্রিয়",
                         "অ্যাডমিন কোনো তথ্য পরিবর্তন করলে সকল সদস্যের ফোনে স্বয়ংক্রিয়ভাবে আপডেট চলে যাবে।",
-                        SuccessGreen
+                        if (madrasaColors.isDark) com.example.ui.theme.LuxuryMintGreen else SuccessGreen
                     )
                     is CloudSyncStatus.Syncing -> Tuple5(
-                        Gold100,
+                        if (madrasaColors.isDark) Color(0xFF332607) else Gold100,
                         Gold500.copy(alpha = 0.5f),
                         "🔄 ক্লাউডে তথ্য আদান-প্রদান হচ্ছে...",
                         syncStatus.message,
-                        Gold600
+                        if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Gold600
                     )
                     is CloudSyncStatus.Error -> Tuple5(
-                        Color(0xFFFFEBEE),
+                        if (madrasaColors.isDark) Color(0xFF3B0D0D) else Color(0xFFFFEBEE),
                         DangerRed.copy(alpha = 0.5f),
                         "⚠️ ক্লাউড সংযোগে ত্রুটি",
                         syncStatus.message,
-                        DangerRed
+                        if (madrasaColors.isDark) com.example.ui.theme.DangerCoral else DangerRed
                     )
                     else -> Tuple5(
-                        Sand100,
-                        Gold400.copy(alpha = 0.3f),
+                        MaterialTheme.colorScheme.surfaceVariant,
+                        Gold400.copy(alpha = 0.35f),
                         "📱 লোকাল মেমোরি মোড (একই ফোন)",
                         "তথ্যগুলো বর্তমানে এই ফোনে সংরক্ষিত আছে। সবার ফোনে লাইভ দেখতে ক্লাউড কানেক্ট করুন বা হোয়াটসঅ্যাপে স্টেটমেন্ট শেয়ার করুন।",
-                        Emerald800
+                        if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Emerald800
                     )
                 }
 
@@ -189,18 +260,18 @@ fun CloudSyncDialog(
                 // How it works explanation card
                 Card(
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Emerald100.copy(alpha = 0.5f)),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Info, contentDescription = null, tint = Emerald800, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "কীভাবে সবার ফোনে কাজ করবে?",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.5.sp,
-                                color = Emerald900
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         Spacer(modifier = Modifier.height(6.dp))
@@ -245,21 +316,21 @@ fun CloudSyncDialog(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Default.CloudUpload, contentDescription = null, tint = Emerald800, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.CloudUpload, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("লোকাল তথ্য ক্লাউডে আপলোড করুন", fontSize = 12.5.sp, color = Emerald800, fontWeight = FontWeight.SemiBold)
+                            Text("লোকাল তথ্য ক্লাউডে আপলোড করুন", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                         }
                     }
 
-                    // Share Statement to WhatsApp button
+                    // Share Full Report to WhatsApp button
                     OutlinedButton(
                         onClick = onShareReportToWhatsApp,
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = null, tint = Emerald800, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Share, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("হোয়াটসঅ্যাপে মাসিক রিপোর্ট শেয়ার করুন", fontSize = 12.5.sp, color = Emerald800, fontWeight = FontWeight.SemiBold)
+                        Text("সব মাসের ফুল রিপোর্ট দেখুন ও WhatsApp শেয়ার", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                     }
 
                     // Custom Firebase Config Toggle (for Admin)

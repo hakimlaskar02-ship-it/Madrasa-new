@@ -65,9 +65,15 @@ object ImageUtils {
                 bitmap
             }
 
-            val outputStream = ByteArrayOutputStream()
-            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, quality, outputStream)
-            val bytes = outputStream.toByteArray()
+            var currentQuality = quality
+            var bytes: ByteArray
+            do {
+                val outputStream = ByteArrayOutputStream()
+                scaledBitmap.compress(Bitmap.CompressFormat.JPEG, currentQuality, outputStream)
+                bytes = outputStream.toByteArray()
+                currentQuality -= 8
+            } while (bytes.size > 380_000 && currentQuality >= 35)
+
             "data:image/jpeg;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)
         } catch (e: Exception) {
             ""

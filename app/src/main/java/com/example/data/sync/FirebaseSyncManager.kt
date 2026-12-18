@@ -9,6 +9,7 @@ import com.example.data.model.Expense
 import com.example.data.model.MadrasaProject
 import com.example.data.model.Member
 import com.example.data.model.Notice
+import com.example.ui.viewmodel.MadrasaProfile
 import com.example.ui.viewmodel.PaymentInfo
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
@@ -52,6 +53,9 @@ class FirebaseSyncManager(
 
     private val _livePaymentInfo = MutableStateFlow<PaymentInfo?>(null)
     val livePaymentInfo: StateFlow<PaymentInfo?> = _livePaymentInfo.asStateFlow()
+
+    private val _liveMadrasaProfile = MutableStateFlow<MadrasaProfile?>(null)
+    val liveMadrasaProfile: StateFlow<MadrasaProfile?> = _liveMadrasaProfile.asStateFlow()
 
     private var firestore: FirebaseFirestore? = null
     private val activeListeners = mutableListOf<ListenerRegistration>()
@@ -339,6 +343,23 @@ class FirebaseSyncManager(
         )
     }
 
+    private fun parseMadrasaProfile(snapshot: DocumentSnapshot): MadrasaProfile {
+        return MadrasaProfile(
+            name = snapshot.getString("name")?.ifBlank { "আল আজগার সিদ্দিকিয়া মাদ্রাসা" }
+                ?: "আল আজগার সিদ্দিকিয়া মাদ্রাসা",
+            subtitle = snapshot.getString("subtitle")?.ifBlank { "সদস্য চাঁদা ও আয়-ব্যয় ব্যবস্থাপনা কমিটি (Kolkata)" }
+                ?: "সদস্য চাঁদা ও আয়-ব্যয় ব্যবস্থাপনা কমিটি (Kolkata)",
+            address = snapshot.getString("address")?.ifBlank { "কলকাতা, পশ্চিমবঙ্গ, ভারত" }
+                ?: "কলকাতা, পশ্চিমবঙ্গ, ভারত",
+            establishedYear = snapshot.getString("establishedYear")?.ifBlank { "প্রতিষ্ঠিত: ২০২১" }
+                ?: "প্রতিষ্ঠিত: ২০২১",
+            aboutText = snapshot.getString("aboutText")?.ifBlank {
+                "দ্বীনি ও নৈতিক শিক্ষার প্রসার এবং সামাজিক কল্যাণমূলক কার্যক্রমে নিবেদিত একটি ঐতিহ্যবাহী ইসলামী শিক্ষা প্রতিষ্ঠান।"
+            } ?: "দ্বীনি ও নৈতিক শিক্ষার প্রসার এবং সামাজিক কল্যাণমূলক কার্যক্রমে নিবেদিত একটি ঐতিহ্যবাহী ইসলামী শিক্ষা প্রতিষ্ঠান।",
+            photoUrl = snapshot.getString("photoUrl") ?: ""
+        )
+    }
+
     private fun markConnectedNow() {
         val nowStr = SimpleDateFormat("hh:mm a, dd MMM yyyy", Locale.US).format(Date())
         prefs.edit().putString("last_sync_time", nowStr).apply()
@@ -451,6 +472,14 @@ class FirebaseSyncManager(
                 }
             activeListeners.add(settingsReg)
 
+            // Listen for Institution Profile & Real Madrasa Building Photo
+            val profileReg = db.collection("madrasa_settings").document("institution_profile")
+                .addSnapshotListener { snapshot, error ->
+                    if (error != null || snapshot == null || !snapshot.exists()) return@addSnapshotListener
+                    _liveMadrasaProfile.value = parseMadrasaProfile(snapshot)
+                }
+            activeListeners.add(profileReg)
+
         } catch (e: Exception) {
             Log.e("FirebaseSyncManager", "Failed to start snapshot listeners", e)
             _syncStatus.value = CloudSyncStatus.Error(formatFirestoreError(e))
@@ -506,6 +535,15 @@ class FirebaseSyncManager(
             }.getOrNull()
             if (settingsSnap != null && settingsSnap.exists()) {
                 _livePaymentInfo.value = parsePaymentInfo(settingsSnap)
+            }
+
+            val profileSnap = suspendCoroutine<Result<DocumentSnapshot>> { cont ->
+                db.collection("madrasa_settings").document("institution_profile").get()
+                    .addOnSuccessListener { cont.resume(Result.success(it)) }
+                    .addOnFailureListener { cont.resume(Result.failure(it)) }
+            }.getOrNull()
+            if (profileSnap != null && profileSnap.exists()) {
+                _liveMadrasaProfile.value = parseMadrasaProfile(profileSnap)
             }
 
             markConnectedNow()
@@ -747,6 +785,29 @@ class FirebaseSyncManager(
         }
     }
 
+    suspend fun uploadMadrasaProfile(profile: MadrasaProfile) = withContext(Dispatchers.IO) {
+        val db = firestore ?: return@withContext
+        val data = hashMapOf(
+            "name" to profile.name,
+            "subtitle" to profile.subtitle,
+            "address" to profile.address,
+            "establishedYear" to profile.establishedYear,
+            "aboutText" to profile.aboutText,
+            "photoUrl" to profile.photoUrl,
+            "updatedAt" to System.currentTimeMillis()
+        )
+        suspendCoroutine<Unit> { cont ->
+            db.collection("madrasa_settings")
+                .document("institution_profile")
+                .set(data)
+                .addOnSuccessListener { cont.resume(Unit) }
+                .addOnFailureListener { e ->
+                    Log.e("FirebaseSyncManager", "Failed to upload institution profile", e)
+                    cont.resume(Unit)
+                }
+        }
+    }
+
     // --- Bulk Operations ---
 
     suspend fun syncAllLocalToCloud(
@@ -755,7 +816,8 @@ class FirebaseSyncManager(
         expenses: List<Expense>,
         notices: List<Notice>,
         projects: List<MadrasaProject>,
-        paymentInfo: PaymentInfo
+        paymentInfo: PaymentInfo,
+        madrasaProfile: MadrasaProfile? = null
     ): Boolean = withContext(Dispatchers.IO) {
         val db = firestore ?: return@withContext false
         _syncStatus.value = CloudSyncStatus.Syncing("ক্লাউডে তথ্য আপলোড হচ্ছে...")
@@ -773,6 +835,10 @@ class FirebaseSyncManager(
             projects.forEach { uploadProject(it) }
             // Upload payment settings
             uploadPaymentSettings(paymentInfo)
+            // Upload institution profile & photo
+            if (madrasaProfile != null) {
+                uploadMadrasaProfile(madrasaProfile)
+            }
 
             val nowStr = java.text.SimpleDateFormat("hh:mm a, dd MMM yyyy", java.util.Locale.US).format(java.util.Date())
             prefs.edit().putString("last_sync_time", nowStr).apply()

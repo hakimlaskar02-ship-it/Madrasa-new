@@ -151,10 +151,19 @@ fun DuesScreen(
         matchesTab && matchesSearch
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
+    val madrasaColors = com.example.ui.theme.LocalMadrasaColors.current
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    colors = listOf(madrasaColors.canvasBgTop, madrasaColors.canvasBgBottom)
+                )
+            )
+    ) {
         // Month-Year Navigation Bar
         Surface(
-            color = Emerald900,
+            color = madrasaColors.headerBg,
         ) {
             Column(
                 modifier = Modifier
@@ -167,12 +176,11 @@ fun DuesScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(
-                        onClick = { onNavigateMonth(-1) },
-                        modifier = Modifier.size(38.dp)
+                        onClick = { onNavigateMonth(-1) }
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Previous Month",
+                            contentDescription = "পূর্ববর্তী মাস",
                             tint = Gold400
                         )
                     }
@@ -194,23 +202,21 @@ fun DuesScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (onShareReport != null) {
                             IconButton(
-                                onClick = onShareReport,
-                                modifier = Modifier.size(38.dp)
+                                onClick = onShareReport
                             ) {
                                 Icon(
                                     Icons.Default.Share,
-                                    contentDescription = "Share Report",
+                                    contentDescription = "সব মাসের রিপোর্ট শেয়ার করুন",
                                     tint = Gold300
                                 )
                             }
                         }
                         IconButton(
-                            onClick = { onNavigateMonth(1) },
-                            modifier = Modifier.size(38.dp)
+                            onClick = { onNavigateMonth(1) }
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = "Next Month",
+                                contentDescription = "পরবর্তী মাস",
                                 tint = Gold400
                             )
                         }
@@ -244,10 +250,10 @@ fun DuesScreen(
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = Color.White,
                         unfocusedTextColor = Color.White,
-                        focusedContainerColor = Emerald800.copy(alpha = 0.6f),
-                        unfocusedContainerColor = Emerald800.copy(alpha = 0.35f),
-                        focusedBorderColor = Gold400,
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.2f)
+                        focusedContainerColor = madrasaColors.headerBgSecondary.copy(alpha = 0.7f),
+                        unfocusedContainerColor = madrasaColors.headerBgSecondary.copy(alpha = 0.4f),
+                        focusedBorderColor = madrasaColors.headerAccent,
+                        unfocusedBorderColor = Color.White.copy(alpha = 0.25f)
                     )
                 )
             }
@@ -256,12 +262,12 @@ fun DuesScreen(
         // Filter Tabs (সব, পরিশোধিত, বকেয়া)
         TabRow(
             selectedTabIndex = selectedTab,
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = Emerald800,
+            containerColor = madrasaColors.cardBg,
+            contentColor = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Emerald800,
             indicator = { tabPositions ->
                 TabRowDefaults.SecondaryIndicator(
                     Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
-                    color = Emerald800
+                    color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Emerald800
                 )
             }
         ) {
@@ -273,12 +279,26 @@ fun DuesScreen(
             Tab(
                 selected = selectedTab == 1,
                 onClick = { selectedTab = 1 },
-                text = { Text("পরিশোধিত (${BengaliNumberUtils.toBengali(paidCount)})", fontSize = 12.5.sp, color = SuccessGreen, fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal) }
+                text = {
+                    Text(
+                        "পরিশোধিত (${BengaliNumberUtils.toBengali(paidCount)})",
+                        fontSize = 12.5.sp,
+                        color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryMintGreen else SuccessGreen,
+                        fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
             )
             Tab(
                 selected = selectedTab == 2,
                 onClick = { selectedTab = 2 },
-                text = { Text("বকেয়া (${BengaliNumberUtils.toBengali(unpaidCount)})", fontSize = 12.5.sp, color = DangerRed, fontWeight = if (selectedTab == 2) FontWeight.Bold else FontWeight.Normal) }
+                text = {
+                    Text(
+                        "বকেয়া (${BengaliNumberUtils.toBengali(unpaidCount)})",
+                        fontSize = 12.5.sp,
+                        color = if (madrasaColors.isDark) com.example.ui.theme.DangerCoral else DangerRed,
+                        fontWeight = if (selectedTab == 2) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
             )
         }
 
@@ -291,7 +311,7 @@ fun DuesScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "কোনো সদস্য পাওয়া যায়নি",
+                    text = "এখনও কোনো তথ্য পাওয়া যায়নি",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp
                 )
@@ -348,12 +368,16 @@ fun MemberDueCard(
     onQuickToggle: () -> Unit,
     onOpenPaymentDialog: () -> Unit
 ) {
+    val madrasaColors = com.example.ui.theme.LocalMadrasaColors.current
     val isPaid = dueRecord?.isPaid ?: false
     val paidAmount = dueRecord?.amountPaid ?: 0
+    val accentGreen = if (madrasaColors.isDark) com.example.ui.theme.LuxuryMintGreen else SuccessGreen
+    val accentRed = if (madrasaColors.isDark) com.example.ui.theme.DangerCoral else DangerRed
 
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(containerColor = madrasaColors.cardBg),
+        border = androidx.compose.foundation.BorderStroke(1.dp, madrasaColors.cardBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -368,13 +392,13 @@ fun MemberDueCard(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(if (isPaid) SuccessBg else DangerBg),
+                    .background(if (isPaid) accentGreen.copy(alpha = 0.16f) else accentRed.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = if (isPaid) Icons.Default.CheckCircle else Icons.Default.HourglassBottom,
                     contentDescription = null,
-                    tint = if (isPaid) SuccessGreen else DangerRed,
+                    tint = if (isPaid) accentGreen else accentRed,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -409,7 +433,7 @@ fun MemberDueCard(
                         text = "ধার্য: ${BengaliNumberUtils.formatTaka(member.monthlyDue)}",
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Emerald800
+                        color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Emerald800
                     )
                 }
 
@@ -420,14 +444,14 @@ fun MemberDueCard(
                     Text(
                         text = "পরিশোধিত: ${BengaliNumberUtils.formatTaka(paidAmount)} (${dueRecord?.paymentMethod?.takeIf { it.isNotBlank() && it != "নগদ" } ?: "ক্যাশ (Cash)"}${if (dueRecord?.paymentDate?.isNotBlank() == true) " • ${dueRecord.paymentDate}" else ""})",
                         fontSize = 10.5.sp,
-                        color = SuccessGreen,
+                        color = accentGreen,
                         fontWeight = FontWeight.Medium
                     )
                 } else {
                     Text(
                         text = "বকেয়া রয়েছে",
                         fontSize = 10.5.sp,
-                        color = DangerRed,
+                        color = accentRed,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -448,7 +472,10 @@ fun MemberDueCard(
                         Button(
                             onClick = onOpenPaymentDialog,
                             shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Emerald800),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
                             Text("জমা দিন", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
@@ -458,11 +485,11 @@ fun MemberDueCard(
             } else {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = if (isPaid) SuccessBg else DangerBg
+                    color = if (isPaid) accentGreen.copy(alpha = 0.16f) else accentRed.copy(alpha = 0.16f)
                 ) {
                     Text(
                         text = if (isPaid) "পরিশোধিত" else "বকেয়া",
-                        color = if (isPaid) SuccessGreen else DangerRed,
+                        color = if (isPaid) accentGreen else accentRed,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -518,7 +545,7 @@ fun PaymentEntryDialog(
                 Text(
                     text = "${member.name} • $monthName $yearStr",
                     fontSize = 12.sp,
-                    color = Emerald700
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         },
@@ -629,7 +656,7 @@ fun PaymentEntryDialog(
                     val amount = amountText.toIntOrNull() ?: member.monthlyDue
                     onSave(amount, isPaid, paymentMethod, receiptNote, paymentDate)
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = Emerald800)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text("সংরক্ষণ করুন")
             }
