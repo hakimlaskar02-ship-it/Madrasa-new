@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.MadrasaProject
 import com.example.data.model.Notice
 import com.example.ui.components.BengaliNumberUtils
+import com.example.ui.components.Extruded3DText
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.Emerald100
 import com.example.ui.theme.Emerald700
@@ -75,6 +76,7 @@ import com.example.ui.theme.Emerald900
 import com.example.ui.theme.Gold100
 import com.example.ui.theme.Gold500
 import com.example.ui.theme.Gold600
+import com.example.ui.theme.HindSiliguriFontFamily
 import com.example.ui.theme.Sand100
 import com.example.ui.theme.Teal700
 import com.example.ui.theme.WarningBg
@@ -159,16 +161,33 @@ fun NoticesProjectsScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 16.dp)
                 ) {
-                    Text(
+                    Extruded3DText(
                         text = "নোটিশ ও উন্নয়ন প্রকল্পসমূহ",
-                        color = Color.White,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontFamily = HindSiliguriFontFamily,
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        extrudeColor = Color(0xFF031430),
+                        highlightColor = Color.Transparent,
+                        shadowColor = Color.Black.copy(alpha = 0.55f),
+                        extrudeOffsetX = 0.9.dp,
+                        extrudeOffsetY = 1.5.dp
                     )
-                    Text(
+                    Extruded3DText(
                         text = "মাদ্রাসার সার্বিক অগ্রগতি, ঘোষণা ও পরিকল্পনা",
-                        color = madrasaColors.headerSubtext,
-                        fontSize = 12.sp
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontFamily = HindSiliguriFontFamily,
+                            color = madrasaColors.headerSubtext,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        extrudeColor = Color(0xFF031430),
+                        highlightColor = Color.Transparent,
+                        shadowColor = Color.Black.copy(alpha = 0.45f),
+                        extrudeOffsetX = 0.7.dp,
+                        extrudeOffsetY = 1.1.dp
                     )
                 }
             }
@@ -176,12 +195,12 @@ fun NoticesProjectsScreen(
             // Tabs
             TabRow(
                 selectedTabIndex = selectedTab,
-                containerColor = madrasaColors.cardBg,
-                contentColor = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else MaterialTheme.colorScheme.primary,
+                containerColor = Color(0xFF0E3066),
+                contentColor = com.example.ui.theme.LuxuryBrightGold,
                 indicator = { tabPositions ->
                     TabRowDefaults.SecondaryIndicator(
                         Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
-                        color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Emerald800
+                        color = com.example.ui.theme.LuxuryBrightGold
                     )
                 }
             ) {
@@ -411,16 +430,16 @@ fun NoticeCard(
                     if (notice.isPinned) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = Gold100,
+                            color = com.example.ui.theme.LuxuryBrightGold.copy(alpha = 0.20f),
                             modifier = Modifier.padding(end = 6.dp)
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
-                                Icon(Icons.Default.PushPin, contentDescription = null, tint = Gold600, modifier = Modifier.size(12.dp))
+                                Icon(Icons.Default.PushPin, contentDescription = null, tint = com.example.ui.theme.LuxuryBrightGold, modifier = Modifier.size(12.dp))
                                 Spacer(modifier = Modifier.width(3.dp))
-                                Text("পিন্ড", color = Gold600, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                                Text("পিন্ড", color = com.example.ui.theme.LuxuryBrightGold, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -428,15 +447,15 @@ fun NoticeCard(
                     Surface(
                         shape = RoundedCornerShape(6.dp),
                         color = when (notice.priority) {
-                            "জরুরি" -> WarningBg
-                            else -> Emerald100
+                            "জরুরি" -> com.example.ui.theme.LuxuryBrightGold.copy(alpha = 0.20f)
+                            else -> com.example.ui.theme.LuxuryMintGreen.copy(alpha = 0.20f)
                         }
                     ) {
                         Text(
                             text = notice.priority,
                             color = when (notice.priority) {
-                                "জরুরি" -> WarningAmber
-                                else -> Emerald700
+                                "জরুরি" -> com.example.ui.theme.LuxuryBrightGold
+                                else -> Color(0xFF6EE7B7)
                             },
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.Bold,
@@ -477,10 +496,10 @@ fun NoticeCard(
                     horizontalArrangement = Arrangement.End
                 ) {
                     IconButton(onClick = onEdit) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = com.example.ui.theme.LuxuryGold, modifier = Modifier.size(19.dp))
+                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = com.example.ui.theme.LuxuryBrightGold, modifier = Modifier.size(19.dp))
                     }
                     IconButton(onClick = onDelete) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = DangerRed, modifier = Modifier.size(19.dp))
+                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = com.example.ui.theme.DangerCoral, modifier = Modifier.size(19.dp))
                     }
                 }
             }
@@ -528,9 +547,9 @@ fun ProjectCard(
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = when (project.status) {
-                        "সম্পন্ন" -> Emerald100
-                        "পরিকল্পিত" -> Gold100
-                        else -> Teal700.copy(alpha = 0.15f)
+                        "সম্পন্ন" -> com.example.ui.theme.LuxuryMintGreen.copy(alpha = 0.20f)
+                        "পরিকল্পিত" -> com.example.ui.theme.LuxuryBrightGold.copy(alpha = 0.20f)
+                        else -> Color(0xFF1A4E9E)
                     }
                 ) {
                     Text(
@@ -538,9 +557,9 @@ fun ProjectCard(
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = when (project.status) {
-                            "সম্পন্ন" -> Emerald700
-                            "পরিকল্পিত" -> Gold600
-                            else -> Teal700
+                            "সম্পন্ন" -> Color(0xFF6EE7B7)
+                            "পরিকল্পিত" -> com.example.ui.theme.LuxuryBrightGold
+                            else -> Color(0xFF93C5FD)
                         },
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
@@ -566,8 +585,8 @@ fun ProjectCard(
                     .fillMaxWidth()
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp)),
-                color = if (project.status == "সম্পন্ন") Emerald700 else Gold500,
-                trackColor = Sand100
+                color = if (project.status == "সম্পন্ন") Color(0xFF4ADE80) else com.example.ui.theme.LuxuryBrightGold,
+                trackColor = Color(0xFF071E44)
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -583,7 +602,7 @@ fun ProjectCard(
                         text = BengaliNumberUtils.formatTaka(project.raisedAmount),
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
-                        color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryMintGreen else Emerald800
+                        color = Color(0xFF6EE7B7)
                     )
                 }
 
@@ -593,7 +612,7 @@ fun ProjectCard(
                         text = "${BengaliNumberUtils.formatTaka(project.targetAmount)} (${BengaliNumberUtils.toBengali(percentage)}%)",
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
-                        color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Gold600
+                        color = com.example.ui.theme.LuxuryBrightGold
                     )
                 }
             }
@@ -605,10 +624,10 @@ fun ProjectCard(
                     horizontalArrangement = Arrangement.End
                 ) {
                     IconButton(onClick = onEdit) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = com.example.ui.theme.LuxuryGold, modifier = Modifier.size(19.dp))
+                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = com.example.ui.theme.LuxuryBrightGold, modifier = Modifier.size(19.dp))
                     }
                     IconButton(onClick = onDelete) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = DangerRed, modifier = Modifier.size(19.dp))
+                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = com.example.ui.theme.DangerCoral, modifier = Modifier.size(19.dp))
                     }
                 }
             }
@@ -706,12 +725,17 @@ fun NoticeFormDialog(
                     }
                 },
                 enabled = noticeTitle.isNotBlank() && content.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = Emerald800)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text("প্রকাশ করুন")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("বাতিল") } }
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+            ) { Text("বাতিল") }
+        }
     )
 }
 
@@ -818,11 +842,16 @@ fun ProjectFormDialog(
                     }
                 },
                 enabled = title.isNotBlank() && (targetText.toLongOrNull() ?: 0L) > 0,
-                colors = ButtonDefaults.buttonColors(containerColor = Emerald800)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text("সংরক্ষণ করুন")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("বাতিল") } }
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+            ) { Text("বাতিল") }
+        }
     )
 }

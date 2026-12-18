@@ -8,9 +8,14 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -18,7 +23,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ui.components.AppBottomNavBar
@@ -97,112 +104,125 @@ fun MadrasaMainApp(
     val madrasaProfile by viewModel.madrasaProfile.collectAsState()
     val quoteIndex by viewModel.quoteIndex.collectAsState()
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = madrasaColors.headerBg,
-        bottomBar = {
-            AppBottomNavBar(
-                currentScreen = currentScreen,
-                onScreenSelected = { currentScreen = it }
-            )
-        }
-    ) { innerPadding ->
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(madrasaColors.canvasBgBottom)
+    ) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            AnimatedContent(
-                targetState = currentScreen,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-                label = "screen_transition"
-            ) { screen ->
-                when (screen) {
-                    AppScreen.HOME -> HomeScreen(
-                        madrasaProfile = madrasaProfile,
-                        summary = dashboardSummary,
-                        selectedMonth = selectedMonth,
-                        selectedYear = selectedYear,
-                        notices = notices,
-                        projects = projects,
-                        isAdmin = isAdmin,
-                        quoteIndex = quoteIndex,
-                        onMenuClick = { showMenuSheet = true },
-                        onNextQuote = { viewModel.nextQuote() },
-                        onAdminClick = { showAdminDialog = true },
-                        onHeroPhotoClick = { showAdminDialog = true },
-                        onNavigateScreen = { currentScreen = it },
-                        onOpenQrDialog = { showPaymentQrDialog = true },
-                        onAddMemberClick = { showQuickAddMemberDialog = true },
-                        onAddExpenseClick = { showQuickAddExpenseDialog = true },
-                        onOpenFullReport = { showFullReportDialog = true },
-                        syncStatus = syncStatus
-                    )
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(madrasaColors.headerBg)
+                .align(Alignment.TopCenter)
+        )
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            bottomBar = {
+                AppBottomNavBar(
+                    currentScreen = currentScreen,
+                    onScreenSelected = { currentScreen = it }
+                )
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                AnimatedContent(
+                    targetState = currentScreen,
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    label = "screen_transition"
+                ) { screen ->
+                    when (screen) {
+                        AppScreen.HOME -> HomeScreen(
+                            madrasaProfile = madrasaProfile,
+                            summary = dashboardSummary,
+                            selectedMonth = selectedMonth,
+                            selectedYear = selectedYear,
+                            notices = notices,
+                            projects = projects,
+                            isAdmin = isAdmin,
+                            quoteIndex = quoteIndex,
+                            onMenuClick = { showMenuSheet = true },
+                            onNextQuote = { viewModel.nextQuote() },
+                            onAdminClick = { showAdminDialog = true },
+                            onHeroPhotoClick = { showAdminDialog = true },
+                            onNavigateScreen = { currentScreen = it },
+                            onOpenQrDialog = { showPaymentQrDialog = true },
+                            onAddMemberClick = { showQuickAddMemberDialog = true },
+                            onAddExpenseClick = { showQuickAddExpenseDialog = true },
+                            onOpenFullReport = { showFullReportDialog = true },
+                            syncStatus = syncStatus
+                        )
 
-                    AppScreen.MEMBERS -> MembersScreen(
-                        members = members,
-                        memberDuesSummaries = memberDuesSummaries,
-                        allDues = allDues,
-                        searchQuery = searchQuery,
-                        onSearchQueryChange = { viewModel.setMemberSearchQuery(it) },
-                        selectedDesignation = selectedDesignation,
-                        onDesignationSelected = { viewModel.setDesignationFilter(it) },
-                        isAdmin = isAdmin,
-                        onAddMember = { name, phone, address, desig, due, photoUrl, joinedDate ->
-                            viewModel.addMember(name, phone, address, desig, due, photoUrl, joinedDate)
-                        },
-                        onUpdateMember = { viewModel.updateMember(it) },
-                        onDeleteMember = { viewModel.deleteMember(it) },
-                        onRecordDuePaymentForMonth = { memberId, year, month, amount, isPaid, method, note, date ->
-                            viewModel.recordDuePaymentForMonth(memberId, year, month, amount, isPaid, method, note, date)
-                        },
-                        onShareMemberDue = { summary ->
-                            viewModel.shareMemberDueToWhatsApp(context, summary)
-                        },
-                        onOpenFullReport = { showFullReportDialog = true }
-                    )
+                        AppScreen.MEMBERS -> MembersScreen(
+                            members = members,
+                            memberDuesSummaries = memberDuesSummaries,
+                            allDues = allDues,
+                            searchQuery = searchQuery,
+                            onSearchQueryChange = { viewModel.setMemberSearchQuery(it) },
+                            selectedDesignation = selectedDesignation,
+                            onDesignationSelected = { viewModel.setDesignationFilter(it) },
+                            isAdmin = isAdmin,
+                            onAddMember = { name, phone, address, desig, due, photoUrl, joinedDate ->
+                                viewModel.addMember(name, phone, address, desig, due, photoUrl, joinedDate)
+                            },
+                            onUpdateMember = { viewModel.updateMember(it) },
+                            onDeleteMember = { viewModel.deleteMember(it) },
+                            onRecordDuePaymentForMonth = { memberId, year, month, amount, isPaid, method, note, date ->
+                                viewModel.recordDuePaymentForMonth(memberId, year, month, amount, isPaid, method, note, date)
+                            },
+                            onShareMemberDue = { summary ->
+                                viewModel.shareMemberDueToWhatsApp(context, summary)
+                            },
+                            onOpenFullReport = { showFullReportDialog = true }
+                        )
 
-                    AppScreen.DUES -> DuesScreen(
-                        members = rawMembers,
-                        dues = dues,
-                        selectedYear = selectedYear,
-                        selectedMonth = selectedMonth,
-                        isAdmin = isAdmin,
-                        onNavigateMonth = { delta -> viewModel.navigateMonth(delta) },
-                        onToggleDueStatus = { member, record ->
-                            viewModel.toggleDueStatus(member, record)
-                        },
-                        onRecordDuePayment = { memberId, amount, isPaid, method, note, date ->
-                            viewModel.recordDuePayment(memberId, amount, isPaid, method, note, date)
-                        },
-                        onShareReport = { showFullReportDialog = true }
-                    )
+                        AppScreen.DUES -> DuesScreen(
+                            members = rawMembers,
+                            dues = dues,
+                            selectedYear = selectedYear,
+                            selectedMonth = selectedMonth,
+                            isAdmin = isAdmin,
+                            onNavigateMonth = { delta -> viewModel.navigateMonth(delta) },
+                            onToggleDueStatus = { member, record ->
+                                viewModel.toggleDueStatus(member, record)
+                            },
+                            onRecordDuePayment = { memberId, amount, isPaid, method, note, date ->
+                                viewModel.recordDuePayment(memberId, amount, isPaid, method, note, date)
+                            },
+                            onShareReport = { showFullReportDialog = true }
+                        )
 
-                    AppScreen.EXPENSES -> ExpensesScreen(
-                        expenses = expenses,
-                        isAdmin = isAdmin,
-                        onAddExpense = { title, cat, amount, date, voucher, receiptPhotoUrl ->
-                            viewModel.addExpense(title, cat, amount, date, voucher, receiptPhotoUrl)
-                        },
-                        onUpdateExpense = { viewModel.updateExpense(it) },
-                        onDeleteExpense = { viewModel.deleteExpense(it) }
-                    )
+                        AppScreen.EXPENSES -> ExpensesScreen(
+                            expenses = expenses,
+                            isAdmin = isAdmin,
+                            onAddExpense = { title, cat, amount, date, voucher, receiptPhotoUrl ->
+                                viewModel.addExpense(title, cat, amount, date, voucher, receiptPhotoUrl)
+                            },
+                            onUpdateExpense = { viewModel.updateExpense(it) },
+                            onDeleteExpense = { viewModel.deleteExpense(it) }
+                        )
 
-                    AppScreen.NOTICES -> NoticesProjectsScreen(
-                        notices = notices,
-                        projects = projects,
-                        isAdmin = isAdmin,
-                        onAddNotice = { title, content, priority, isPinned ->
-                            viewModel.addNotice(title, content, priority, isPinned)
-                        },
-                        onUpdateNotice = { viewModel.updateNotice(it) },
-                        onDeleteNotice = { viewModel.deleteNotice(it) },
-                        onAddProject = { title, desc, target, raised, status ->
-                            viewModel.addProject(title, desc, target, raised, status)
-                        },
-                        onUpdateProject = { viewModel.updateProject(it) },
-                        onDeleteProject = { viewModel.deleteProject(it) }
-                    )
+                        AppScreen.NOTICES -> NoticesProjectsScreen(
+                            notices = notices,
+                            projects = projects,
+                            isAdmin = isAdmin,
+                            onAddNotice = { title, content, priority, isPinned ->
+                                viewModel.addNotice(title, content, priority, isPinned)
+                            },
+                            onUpdateNotice = { viewModel.updateNotice(it) },
+                            onDeleteNotice = { viewModel.deleteNotice(it) },
+                            onAddProject = { title, desc, target, raised, status ->
+                                viewModel.addProject(title, desc, target, raised, status)
+                            },
+                            onUpdateProject = { viewModel.updateProject(it) },
+                            onDeleteProject = { viewModel.deleteProject(it) }
+                        )
+                    }
                 }
             }
         }

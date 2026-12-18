@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.DueRecord
 import com.example.data.model.Member
 import com.example.ui.components.BengaliNumberUtils
+import com.example.ui.components.Extruded3DText
 import com.example.ui.theme.DangerBg
 import com.example.ui.theme.DangerRed
 import com.example.ui.theme.Emerald100
@@ -79,6 +80,7 @@ import com.example.ui.theme.Gold300
 import com.example.ui.theme.Gold400
 import com.example.ui.theme.Gold500
 import com.example.ui.theme.Gold600
+import com.example.ui.theme.HindSiliguriFontFamily
 import com.example.ui.theme.Sand100
 import com.example.ui.theme.SuccessBg
 import com.example.ui.theme.SuccessGreen
@@ -186,16 +188,33 @@ fun DuesScreen(
                     }
 
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
+                        Extruded3DText(
                             text = "$monthName $yearStr",
-                            color = Color.White,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontFamily = HindSiliguriFontFamily,
+                                color = Color.White,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            extrudeColor = Color(0xFF031430),
+                            highlightColor = Color.Transparent,
+                            shadowColor = Color.Black.copy(alpha = 0.55f),
+                            extrudeOffsetX = 0.9.dp,
+                            extrudeOffsetY = 1.5.dp
                         )
-                        Text(
+                        Extruded3DText(
                             text = "মাসিক চাঁদা আদায় খাতা",
-                            color = Gold100,
-                            fontSize = 11.5.sp
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontFamily = HindSiliguriFontFamily,
+                                color = Gold100,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            extrudeColor = Color(0xFF031430),
+                            highlightColor = Color.Transparent,
+                            shadowColor = Color.Black.copy(alpha = 0.50f),
+                            extrudeOffsetX = 0.7.dp,
+                            extrudeOffsetY = 1.1.dp
                         )
                     }
 
@@ -262,19 +281,26 @@ fun DuesScreen(
         // Filter Tabs (সব, পরিশোধিত, বকেয়া)
         TabRow(
             selectedTabIndex = selectedTab,
-            containerColor = madrasaColors.cardBg,
-            contentColor = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Emerald800,
+            containerColor = Color(0xFF0E3066),
+            contentColor = com.example.ui.theme.LuxuryBrightGold,
             indicator = { tabPositions ->
                 TabRowDefaults.SecondaryIndicator(
                     Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
-                    color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Emerald800
+                    color = com.example.ui.theme.LuxuryBrightGold
                 )
             }
         ) {
             Tab(
                 selected = selectedTab == 0,
                 onClick = { selectedTab = 0 },
-                text = { Text("সকল (${BengaliNumberUtils.toBengali(totalMembers)})", fontSize = 12.5.sp, fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal) }
+                text = {
+                    Text(
+                        "সকল (${BengaliNumberUtils.toBengali(totalMembers)})",
+                        fontSize = 12.5.sp,
+                        color = if (selectedTab == 0) com.example.ui.theme.LuxuryBrightGold else Color(0xFFCDE2FC),
+                        fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Normal
+                    )
+                }
             )
             Tab(
                 selected = selectedTab == 1,
@@ -283,7 +309,7 @@ fun DuesScreen(
                     Text(
                         "পরিশোধিত (${BengaliNumberUtils.toBengali(paidCount)})",
                         fontSize = 12.5.sp,
-                        color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryMintGreen else SuccessGreen,
+                        color = Color(0xFF6EE7B7),
                         fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Normal
                     )
                 }
@@ -295,7 +321,7 @@ fun DuesScreen(
                     Text(
                         "বকেয়া (${BengaliNumberUtils.toBengali(unpaidCount)})",
                         fontSize = 12.5.sp,
-                        color = if (madrasaColors.isDark) com.example.ui.theme.DangerCoral else DangerRed,
+                        color = Color(0xFFF87171),
                         fontWeight = if (selectedTab == 2) FontWeight.Bold else FontWeight.Normal
                     )
                 }
@@ -371,14 +397,14 @@ fun MemberDueCard(
     val madrasaColors = com.example.ui.theme.LocalMadrasaColors.current
     val isPaid = dueRecord?.isPaid ?: false
     val paidAmount = dueRecord?.amountPaid ?: 0
-    val accentGreen = if (madrasaColors.isDark) com.example.ui.theme.LuxuryMintGreen else SuccessGreen
-    val accentRed = if (madrasaColors.isDark) com.example.ui.theme.DangerCoral else DangerRed
+    val accentGreen = Color(0xFF4ADE80)
+    val accentRed = com.example.ui.theme.DangerCoral
 
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = madrasaColors.cardBg),
         border = androidx.compose.foundation.BorderStroke(1.dp, madrasaColors.cardBorder),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -433,7 +459,7 @@ fun MemberDueCard(
                         text = "ধার্য: ${BengaliNumberUtils.formatTaka(member.monthlyDue)}",
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Emerald800
+                        color = com.example.ui.theme.LuxuryBrightGold
                     )
                 }
 
@@ -464,9 +490,10 @@ fun MemberDueCard(
                         OutlinedButton(
                             onClick = onOpenPaymentDialog,
                             shape = RoundedCornerShape(10.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF569BF0)),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                         ) {
-                            Text("সম্পাদনা", fontSize = 11.sp)
+                            Text("সম্পাদনা", fontSize = 11.sp, color = Color(0xFFD6E9FF))
                         }
                     } else {
                         Button(
@@ -545,7 +572,8 @@ fun PaymentEntryDialog(
                 Text(
                     text = "${member.name} • $monthName $yearStr",
                     fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    color = com.example.ui.theme.LuxuryBrightGold,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         },
@@ -562,8 +590,8 @@ fun PaymentEntryDialog(
                     Button(
                         onClick = { isPaid = true },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isPaid) SuccessGreen else Sand100,
-                            contentColor = if (isPaid) Color.White else MaterialTheme.colorScheme.onSurface
+                            containerColor = if (isPaid) SuccessGreen else Color(0xFF1A4994),
+                            contentColor = if (isPaid) Color.White else Color(0xFFD6E9FF)
                         ),
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp)
@@ -574,8 +602,8 @@ fun PaymentEntryDialog(
                     Button(
                         onClick = { isPaid = false },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (!isPaid) DangerRed else Sand100,
-                            contentColor = if (!isPaid) Color.White else MaterialTheme.colorScheme.onSurface
+                            containerColor = if (!isPaid) DangerRed else Color(0xFF1A4994),
+                            contentColor = if (!isPaid) Color.White else Color(0xFFD6E9FF)
                         ),
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp)
@@ -645,7 +673,7 @@ fun PaymentEntryDialog(
                     Text(
                         text = "সদস্যের এই মাসের স্ট্যাটাস বকেয়া হিসেবে সেভ হবে।",
                         fontSize = 12.5.sp,
-                        color = DangerRed
+                        color = com.example.ui.theme.DangerCoral
                     )
                 }
             }
@@ -662,7 +690,10 @@ fun PaymentEntryDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+            ) {
                 Text("বাতিল")
             }
         }

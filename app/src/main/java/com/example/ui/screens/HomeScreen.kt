@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,13 +18,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Construction
@@ -31,11 +30,11 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -48,10 +47,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,25 +60,33 @@ import com.example.ui.components.AppScreen
 import com.example.ui.components.BalanceHeroCard
 import com.example.ui.components.BengaliNumberUtils
 import com.example.ui.components.CollectionProgressBarCard
+import com.example.ui.components.Extruded3DText
+import com.example.ui.components.GlossyGlowingCard
+import com.example.ui.components.IslamicEmeraldRadialBackground
 import com.example.ui.components.MadrasaBuildingPhotoCard
 import com.example.ui.components.MadrasaHeaderIdentityBadge
 import com.example.ui.components.MiniStatCard
 import com.example.ui.components.MosqueHeroBanner
+import com.example.ui.components.VibrantGradientActionCard
+import com.example.ui.theme.ActionGreenEnd
+import com.example.ui.theme.ActionGreenStart
+import com.example.ui.theme.ActionPurpleEnd
+import com.example.ui.theme.ActionPurpleStart
 import com.example.ui.theme.Emerald100
 import com.example.ui.theme.Emerald700
 import com.example.ui.theme.Gold100
-import com.example.ui.theme.Gold500
 import com.example.ui.theme.Gold600
 import com.example.ui.theme.HindSiliguriFontFamily
+import com.example.ui.theme.IcyPillBg
 import com.example.ui.theme.LocalMadrasaColors
 import com.example.ui.theme.LuxuryBrightGold
-import com.example.ui.theme.LuxuryCreamWhite
 import com.example.ui.theme.LuxuryDarkEmerald
-import com.example.ui.theme.LuxuryForestGreen
 import com.example.ui.theme.LuxuryGold
 import com.example.ui.theme.LuxuryMintGreen
-import com.example.ui.theme.LuxurySoftMint
+import com.example.ui.theme.NavyDeepText
+import com.example.ui.theme.NavyPrimaryDark
 import com.example.ui.theme.Sand100
+import com.example.ui.theme.SkyBlueAccent
 import com.example.ui.theme.Teal700
 import com.example.ui.viewmodel.DashboardSummary
 import com.example.ui.viewmodel.MadrasaProfile
@@ -113,347 +117,404 @@ fun HomeScreen(
     val yearStr = BengaliNumberUtils.toBengali(selectedYear)
     val madrasaColors = LocalMadrasaColors.current
 
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        madrasaColors.canvasBgTop,
-                        madrasaColors.canvasBgBottom
-                    )
+    IslamicEmeraldRadialBackground(modifier = modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 104.dp)
+        ) {
+            // 1. Hero Royal Navy Header, Madrasa Identity Pill, Photo & Integrated Quote Banner + Dots
+            item {
+                MosqueHeroBanner(
+                    madrasaProfile = madrasaProfile,
+                    isAdmin = isAdmin,
+                    noticeCount = notices.size,
+                    quoteIndex = quoteIndex,
+                    onMenuClick = onMenuClick,
+                    onNotificationClick = { onNavigateScreen(AppScreen.NOTICES) },
+                    onAdminClick = onAdminClick,
+                    onHeroPhotoClick = onHeroPhotoClick,
+                    onNextQuote = onNextQuote,
+                    syncStatus = syncStatus
                 )
-            ),
-        contentPadding = PaddingValues(bottom = 96.dp)
-    ) {
-        // Hero Madrasa Header, Arch Real Building Photo & Quote Banner
-        item {
-            MosqueHeroBanner(
-                madrasaProfile = madrasaProfile,
-                isAdmin = isAdmin,
-                noticeCount = notices.size,
-                quoteIndex = quoteIndex,
-                onMenuClick = onMenuClick,
-                onNotificationClick = { onNavigateScreen(AppScreen.NOTICES) },
-                onAdminClick = onAdminClick,
-                onHeroPhotoClick = onHeroPhotoClick,
-                onNextQuote = onNextQuote,
-                syncStatus = syncStatus
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-
-        // Main Financial Overview Card
-        item {
-            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                BalanceHeroCard(
-                    currentBalance = summary.currentBalance,
-                    thisMonthCollection = summary.thisMonthCollection,
-                    thisMonthExpenses = summary.thisMonthExpenses
-                )
+                Spacer(modifier = Modifier.height(8.dp))
             }
-            Spacer(modifier = Modifier.height(14.dp))
-        }
 
-        // Side-by-Side QR Payment & Members Action Cards matching Reference Image 1
-        item {
-            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Gold QR Card
-                    QuickActionButton(
-                        title = "চাঁদা দিন (QR)",
-                        subtitle = "PhonePe • GPay • Paytm",
-                        icon = Icons.Default.QrCode2,
-                        gradientColors = listOf(Color(0xFFF9E27D), LuxuryBrightGold, Color(0xFFE3B93B)),
-                        borderColor = Color(0xFFFFF3B0),
-                        iconBgColor = Color(0xFFE0B434),
-                        iconTint = LuxuryForestGreen,
-                        titleColor = LuxuryForestGreen,
-                        subtitleColor = Color(0xFF283008),
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("home_qr_button"),
-                        onClick = onOpenQrDialog
-                    )
-
-                    // Mint Green Members Card
-                    QuickActionButton(
-                        title = "সকল সদস্য",
-                        subtitle = "${BengaliNumberUtils.toBengali(summary.totalMembers)} জন",
-                        icon = Icons.Default.Groups,
-                        gradientColors = listOf(Color(0xFFBDF8DF), LuxurySoftMint, Color(0xFF66E4B2)),
-                        borderColor = Color(0xFFA7F3D0),
-                        iconBgColor = Color(0xFF39C68D).copy(alpha = 0.28f),
-                        iconTint = LuxuryForestGreen,
-                        titleColor = LuxuryForestGreen,
-                        subtitleColor = Color(0xFF04432F),
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("home_members_button"),
-                        onClick = { onNavigateScreen(AppScreen.MEMBERS) }
+            // 2. Main Financial Overview Card with Overlapping Dark Navy Heading Pill
+            item {
+                Box(modifier = Modifier.padding(horizontal = 14.dp)) {
+                    BalanceHeroCard(
+                        currentBalance = summary.currentBalance,
+                        thisMonthCollection = summary.thisMonthCollection,
+                        thisMonthExpenses = summary.thisMonthExpenses,
+                        onDetailsClick = onOpenFullReport
                     )
                 }
-
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(9.dp))
             }
-        }
 
-        // This Month Collection Progress Bar
-        item {
-            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                CollectionProgressBarCard(
-                    paidCount = summary.paidMembersCount,
-                    totalMembers = summary.totalMembers,
-                    collectedAmount = summary.thisMonthCollection,
-                    expectedAmount = summary.thisMonthExpected,
-                    percentage = summary.collectionPercentage,
-                    monthName = "$monthName $yearStr"
-                )
-            }
-            Spacer(modifier = Modifier.height(14.dp))
-        }
-
-        // Full All-Months Report, Charts & PDF + WhatsApp Group Share Card
-        item {
-            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                QuickActionButton(
-                    title = "সব মাসের ফুল রিপোর্ট, চার্ট ও PDF",
-                    subtitle = "কে দিয়েছে • কে দেয়নি • WhatsApp গ্রুপে শেয়ার",
-                    icon = Icons.Default.Assessment,
-                    gradientColors = if (madrasaColors.isDark) {
-                        listOf(LuxuryDarkEmerald, Color(0xFF005338))
-                    } else {
-                        listOf(Color(0xFFD1FAE5), Color(0xFFA7F3D0))
-                    },
-                    borderColor = if (madrasaColors.isDark) LuxuryGold else Color(0xFF059669),
-                    iconBgColor = if (madrasaColors.isDark) LuxuryBrightGold.copy(alpha = 0.18f) else Color(0xFF059669).copy(alpha = 0.16f),
-                    iconTint = if (madrasaColors.isDark) LuxuryBrightGold else LuxuryForestGreen,
-                    titleColor = if (madrasaColors.isDark) LuxuryBrightGold else LuxuryForestGreen,
-                    subtitleColor = if (madrasaColors.isDark) LuxuryCreamWhite.copy(alpha = 0.85f) else Color(0xFF065F46),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("home_full_report_button"),
-                    onClick = onOpenFullReport
-                )
-
-                if (isAdmin) {
-                    Spacer(modifier = Modifier.height(10.dp))
+            // 3. Side-by-Side Quick Action Cards (Green QR + Purple Members)
+            item {
+                Column(modifier = Modifier.padding(horizontal = 14.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        OutlinedButton(
-                            onClick = onAddMemberClick,
-                            border = BorderStroke(1.dp, LuxuryGold.copy(alpha = 0.7f)),
+                        VibrantGradientActionCard(
+                            title = "চাঁদা দিন (QR)",
+                            subtitle = "PhonePe • GPay • Paytm",
+                            icon = Icons.Default.QrCode2,
+                            gradientColors = listOf(ActionGreenStart, ActionGreenEnd),
+                            borderColor = Color(0xFF68EB9E),
                             modifier = Modifier
                                 .weight(1f)
-                                .testTag("home_add_member_button"),
-                            shape = RoundedCornerShape(14.dp)
+                                .testTag("home_qr_button"),
+                            onClick = onOpenQrDialog
+                        )
+
+                        VibrantGradientActionCard(
+                            title = "সকল সদস্য",
+                            subtitle = "${BengaliNumberUtils.toBengali(summary.totalMembers)} জন",
+                            icon = Icons.Default.Groups,
+                            gradientColors = listOf(ActionPurpleStart, ActionPurpleEnd),
+                            borderColor = Color(0xFFBB8AFF),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("home_members_button"),
+                            onClick = { onNavigateScreen(AppScreen.MEMBERS) }
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(9.dp))
+                }
+            }
+
+            // 4. Collection Progress Card
+            item {
+                Box(modifier = Modifier.padding(horizontal = 14.dp)) {
+                    CollectionProgressBarCard(
+                        paidCount = summary.paidMembersCount,
+                        totalMembers = summary.totalMembers,
+                        collectedAmount = summary.thisMonthCollection,
+                        expectedAmount = summary.thisMonthExpected,
+                        percentage = summary.collectionPercentage,
+                        monthName = "$monthName $yearStr"
+                    )
+                }
+                Spacer(modifier = Modifier.height(9.dp))
+            }
+
+            // 5. Report Shortcut Bar (3D Glossy Ruby-Crimson Pill with Frost-White PDF Icon + White HD Text)
+            item {
+                Column(modifier = Modifier.padding(horizontal = 14.dp)) {
+                    GlossyGlowingCard(
+                        cornerRadius = 18.dp,
+                        showTopBottomFlares = false,
+                        customBackgroundColors = listOf(
+                            Color(0xFFDF3352),
+                            Color(0xFFB41B38),
+                            Color(0xFF850E26)
+                        ),
+                        customBorderColors = listOf(
+                            Color(0xFFFFA6B6),
+                            Color(0xFFE04561),
+                            Color(0xFF6E081C)
+                        ),
+                        customShadowColor = Color(0xFF6E081C),
+                        elevation = 10.dp,
+                        showBottomBevel = true,
+                        modifier = Modifier.testTag("home_full_report_button")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(onClick = onOpenFullReport)
+                                .padding(horizontal = 14.dp, vertical = 10.5.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("নতুন সদস্য", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
+                            Box(
+                                modifier = Modifier
+                                    .size(33.dp)
+                                    .clip(RoundedCornerShape(9.dp))
+                                    .background(Color.White.copy(alpha = 0.94f))
+                                    .border(0.9.dp, Color(0xFFFFC9D3), RoundedCornerShape(9.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.PictureAsPdf,
+                                    contentDescription = "সব মাসের ফুল রিপোর্ট, চার্ট ও PDF",
+                                    tint = Color(0xFFC41434),
+                                    modifier = Modifier.size(19.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Extruded3DText(
+                                text = "সব মাসের ফুল রিপোর্ট, চার্ট ও PDF",
+                                style = androidx.compose.ui.text.TextStyle(
+                                    fontFamily = HindSiliguriFontFamily,
+                                    color = if (madrasaColors.isDark) LuxuryBrightGold else Color.White,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                ),
+                                extrudeColor = if (madrasaColors.isDark) Color(0xFF031430) else Color(0xFF560717),
+                                shadowColor = Color.Black.copy(alpha = 0.48f),
+                                extrudeOffsetX = 0.75.dp,
+                                extrudeOffsetY = 1.1.dp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = if (madrasaColors.isDark) LuxuryBrightGold else Color.White,
+                                modifier = Modifier.size(22.dp)
+                            )
                         }
-                        OutlinedButton(
-                            onClick = onAddExpenseClick,
-                            border = BorderStroke(1.dp, LuxuryGold.copy(alpha = 0.7f)),
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("home_add_expense_button"),
-                            shape = RoundedCornerShape(14.dp)
+                    }
+
+                    if (isAdmin) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("ব্যয় এন্ট্রি", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.SemiBold)
+                            OutlinedButton(
+                                onClick = onAddMemberClick,
+                                border = BorderStroke(1.dp, Color(0xFF5D9DF0)),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("home_add_member_button"),
+                                shape = RoundedCornerShape(14.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = LuxuryBrightGold
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    "নতুন সদস্য",
+                                    fontSize = 12.5.sp,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = onAddExpenseClick,
+                                border = BorderStroke(1.dp, Color(0xFF5D9DF0)),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("home_add_expense_button"),
+                                shape = RoundedCornerShape(14.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = LuxuryBrightGold
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    "ব্যয় এন্ট্রি",
+                                    fontSize = 12.5.sp,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
                     }
                 }
+                Spacer(modifier = Modifier.height(16.dp))
             }
-            Spacer(modifier = Modifier.height(16.dp))
-        }
 
-        // Two Mini Metric Cards (All-time totals)
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                MiniStatCard(
-                    title = "সর্বমোট আদায়",
-                    value = BengaliNumberUtils.formatTaka(summary.totalCollectionAllTime),
-                    subtext = "সর্বমোট চাঁদা জমা",
-                    icon = Icons.Default.Payments,
-                    iconBgColor = if (madrasaColors.isDark) LuxuryMintGreen.copy(alpha = 0.18f) else Emerald100,
-                    iconTint = if (madrasaColors.isDark) LuxuryMintGreen else Emerald700,
-                    modifier = Modifier.weight(1f)
-                )
-
-                MiniStatCard(
-                    title = "সর্বমোট ব্যয়",
-                    value = BengaliNumberUtils.formatTaka(summary.totalExpensesAllTime),
-                    subtext = "মাদ্রাসার যাবতীয় খরচ",
-                    icon = Icons.Default.ReceiptLong,
-                    iconBgColor = if (madrasaColors.isDark) LuxuryBrightGold.copy(alpha = 0.18f) else Gold100,
-                    iconTint = if (madrasaColors.isDark) LuxuryBrightGold else Gold600,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            Spacer(modifier = Modifier.height(20.dp))
-        }
-
-        // About Madrasa Section (Institutional Identity + Real Building Photo)
-        item {
-            AboutMadrasaSection(
-                profile = madrasaProfile,
-                totalMembers = summary.totalMembers,
-                activeProjectsCount = projects.count { it.status == "চলমান" },
-                isAdmin = isAdmin,
-                onUploadOrEditClick = onHeroPhotoClick,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-            Spacer(modifier = Modifier.height(20.dp))
-        }
-
-        // Notice Board Section Header
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Campaign,
-                        contentDescription = "Notices",
-                        tint = if (madrasaColors.isDark) LuxuryBrightGold else MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "জরুরি নোটিশ বোর্ড",
-                        fontFamily = HindSiliguriFontFamily,
-                        fontSize = 16.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-
-                TextButton(onClick = { onNavigateScreen(AppScreen.NOTICES) }) {
-                    Text(
-                        text = "সব নোটিশ",
-                        fontSize = 12.sp,
-                        color = if (madrasaColors.isDark) LuxuryBrightGold else MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
-
-        // Latest Notices Preview (Up to 2 items)
-        val previewNotices = notices.take(2)
-        if (previewNotices.isEmpty()) {
+            // Below-the-fold sections (All-time Metrics, About Madrasa, Notices, Projects)
             item {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = madrasaColors.cardBg,
-                    border = BorderStroke(1.dp, madrasaColors.cardBorder),
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                        .padding(horizontal = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(
-                        modifier = Modifier.padding(18.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    MiniStatCard(
+                        title = "সর্বমোট আদায়",
+                        value = BengaliNumberUtils.formatRupeeTaka(summary.totalCollectionAllTime),
+                        subtext = "সর্বমোট চাঁদা জমা",
+                        icon = Icons.Default.Payments,
+                        iconBgColor = LuxuryMintGreen.copy(alpha = 0.18f),
+                        iconTint = Color(0xFF4ADE80),
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    MiniStatCard(
+                        title = "সর্বমোট ব্যয়",
+                        value = BengaliNumberUtils.formatRupeeTaka(summary.totalExpensesAllTime),
+                        subtext = "মাদ্রাসার যাবতীয় খরচ",
+                        icon = Icons.Default.ReceiptLong,
+                        iconBgColor = LuxuryBrightGold.copy(alpha = 0.18f),
+                        iconTint = LuxuryBrightGold,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Spacer(modifier = Modifier.height(20.dp))
+            }
+
+            item {
+                AboutMadrasaSection(
+                    profile = madrasaProfile,
+                    totalMembers = summary.totalMembers,
+                    activeProjectsCount = projects.count { it.status == "চলমান" },
+                    isAdmin = isAdmin,
+                    onUploadOrEditClick = onHeroPhotoClick,
+                    modifier = Modifier.padding(horizontal = 14.dp)
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+            }
+
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Campaign,
+                            contentDescription = "Notices",
+                            tint = LuxuryBrightGold,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Extruded3DText(
+                            text = "জরুরি নোটিশ বোর্ড",
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontFamily = HindSiliguriFontFamily,
+                                fontSize = 16.5.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White
+                            ),
+                            extrudeColor = Color(0xFF031430),
+                            highlightColor = Color.Transparent,
+                            extrudeOffsetX = 0.85.dp,
+                            extrudeOffsetY = 1.25.dp
+                        )
+                    }
+
+                    TextButton(onClick = { onNavigateScreen(AppScreen.NOTICES) }) {
                         Text(
-                            text = "এখনও কোনো তথ্য পাওয়া যায়নি",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 13.sp
+                            text = "সব নোটিশ",
+                            fontSize = 12.sp,
+                            color = LuxuryBrightGold,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
             }
-        } else {
-            items(previewNotices) { notice ->
-                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    HomeNoticeItem(notice = notice)
+
+            val previewNotices = notices.take(2)
+            if (previewNotices.isEmpty()) {
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = madrasaColors.cardBg,
+                        border = BorderStroke(1.dp, madrasaColors.cardBorder),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(18.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "এখনও কোনো তথ্য পাওয়া যায়নি",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+                }
+            } else {
+                items(previewNotices) { notice ->
+                    Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+                        HomeNoticeItem(notice = notice)
+                    }
                 }
             }
-        }
 
-        // Madrasa Development Projects Section Header
-        item {
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Construction,
-                        contentDescription = "Projects",
-                        tint = LuxuryBrightGold,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "মাদ্রাসার উন্নয়ন প্রকল্প",
-                        fontFamily = HindSiliguriFontFamily,
-                        fontSize = 16.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-
-                TextButton(onClick = { onNavigateScreen(AppScreen.NOTICES) }) {
-                    Text(
-                        text = "বিস্তারিত",
-                        fontSize = 12.sp,
-                        color = LuxuryBrightGold,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
-
-        // Development Projects Preview (Up to 2 items)
-        val previewProjects = projects.take(2)
-        if (previewProjects.isEmpty()) {
             item {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = madrasaColors.cardBg,
-                    border = BorderStroke(1.dp, madrasaColors.cardBorder),
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                        .padding(horizontal = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier.padding(18.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Construction,
+                            contentDescription = "Projects",
+                            tint = LuxuryBrightGold,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Extruded3DText(
+                            text = "মাদ্রাসার উন্নয়ন প্রকল্প",
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontFamily = HindSiliguriFontFamily,
+                                fontSize = 16.5.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White
+                            ),
+                            extrudeColor = Color(0xFF031430),
+                            highlightColor = Color.Transparent,
+                            extrudeOffsetX = 0.85.dp,
+                            extrudeOffsetY = 1.25.dp
+                        )
+                    }
+
+                    TextButton(onClick = { onNavigateScreen(AppScreen.NOTICES) }) {
                         Text(
-                            text = "এখনও কোনো তথ্য পাওয়া যায়নি",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 13.sp
+                            text = "বিস্তারিত",
+                            fontSize = 12.sp,
+                            color = LuxuryBrightGold,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
             }
-        } else {
-            items(previewProjects) { project ->
-                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    HomeProjectItem(project = project)
+
+            val previewProjects = projects.take(2)
+            if (previewProjects.isEmpty()) {
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = madrasaColors.cardBg,
+                        border = BorderStroke(1.dp, madrasaColors.cardBorder),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(18.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "এখনও কোনো তথ্য পাওয়া যায়নি",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+                }
+            } else {
+                items(previewProjects) { project ->
+                    Box(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+                        HomeProjectItem(project = project)
+                    }
                 }
             }
         }
@@ -480,16 +541,22 @@ fun AboutMadrasaSection(
                 Icon(
                     imageVector = Icons.Default.AccountBalance,
                     contentDescription = null,
-                    tint = if (madrasaColors.isDark) LuxuryBrightGold else MaterialTheme.colorScheme.primary,
+                    tint = LuxuryBrightGold,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(
+                Extruded3DText(
                     text = "মাদ্রাসা পরিচিতি",
-                    fontFamily = HindSiliguriFontFamily,
-                    fontSize = 16.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
+                    style = androidx.compose.ui.text.TextStyle(
+                        fontFamily = HindSiliguriFontFamily,
+                        fontSize = 16.5.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White
+                    ),
+                    extrudeColor = Color(0xFF031430),
+                    highlightColor = Color.Transparent,
+                    extrudeOffsetX = 0.85.dp,
+                    extrudeOffsetY = 1.25.dp
                 )
             }
             if (isAdmin) {
@@ -497,14 +564,14 @@ fun AboutMadrasaSection(
                     Icon(
                         imageVector = Icons.Default.Edit,
                         contentDescription = null,
-                        tint = if (madrasaColors.isDark) LuxuryBrightGold else MaterialTheme.colorScheme.primary,
+                        tint = LuxuryBrightGold,
                         modifier = Modifier.size(15.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = "তথ্য ও ছবি পরিবর্তন",
                         fontSize = 12.sp,
-                        color = if (madrasaColors.isDark) LuxuryBrightGold else MaterialTheme.colorScheme.primary
+                        color = LuxuryBrightGold
                     )
                 }
             }
@@ -546,19 +613,25 @@ fun AboutMadrasaSection(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
+                            Extruded3DText(
                                 text = profile.name,
-                                fontFamily = HindSiliguriFontFamily,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (madrasaColors.isDark) LuxuryBrightGold else MaterialTheme.colorScheme.onSurface
+                                style = androidx.compose.ui.text.TextStyle(
+                                    fontFamily = HindSiliguriFontFamily,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = LuxuryBrightGold
+                                ),
+                                extrudeColor = Color(0xFF031430),
+                                highlightColor = Color.Transparent,
+                                extrudeOffsetX = 0.85.dp,
+                                extrudeOffsetY = 1.25.dp
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Default.LocationOn,
                                     contentDescription = null,
-                                    tint = if (madrasaColors.isDark) LuxuryMintGreen else MaterialTheme.colorScheme.primary,
+                                    tint = Color(0xFF4ADE80),
                                     modifier = Modifier.size(13.dp)
                                 )
                                 Spacer(modifier = Modifier.width(3.dp))
@@ -572,8 +645,8 @@ fun AboutMadrasaSection(
 
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (madrasaColors.isDark) LuxuryDarkEmerald else madrasaColors.headerBg.copy(alpha = 0.08f),
-                            border = BorderStroke(1.dp, LuxuryGold.copy(alpha = 0.55f))
+                            color = Color(0xFF18468F),
+                            border = BorderStroke(1.dp, madrasaColors.cardBorder)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -582,7 +655,7 @@ fun AboutMadrasaSection(
                                 Icon(
                                     imageVector = Icons.Default.CalendarMonth,
                                     contentDescription = null,
-                                    tint = if (madrasaColors.isDark) LuxuryBrightGold else MaterialTheme.colorScheme.primary,
+                                    tint = LuxuryBrightGold,
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -590,7 +663,7 @@ fun AboutMadrasaSection(
                                     text = profile.establishedYear,
                                     fontSize = 10.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (madrasaColors.isDark) LuxuryBrightGold else MaterialTheme.colorScheme.primary
+                                    color = LuxuryBrightGold
                                 )
                             }
                         }
@@ -623,7 +696,7 @@ fun AboutMadrasaSection(
                                 text = "${BengaliNumberUtils.toBengali(totalMembers)} জন সক্রিয় সদস্য",
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (madrasaColors.isDark) LuxuryMintGreen else MaterialTheme.colorScheme.primary
+                                color = Color(0xFF4ADE80)
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
@@ -636,90 +709,12 @@ fun AboutMadrasaSection(
                                 text = "${BengaliNumberUtils.toBengali(activeProjectsCount)} টি চলমান প্রকল্প",
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (madrasaColors.isDark) LuxuryBrightGold else Gold600
+                                color = LuxuryBrightGold
                             )
                         }
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun QuickActionButton(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    gradientColors: List<Color>,
-    borderColor: Color,
-    iconBgColor: Color,
-    iconTint: Color,
-    titleColor: Color,
-    subtitleColor: Color,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val shape = RoundedCornerShape(18.dp)
-    ElevatedCard(
-        onClick = onClick,
-        modifier = modifier
-            .shadow(elevation = 6.dp, shape = shape)
-            .border(1.1.dp, borderColor.copy(alpha = 0.78f), shape),
-        shape = shape,
-        colors = CardDefaults.elevatedCardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Brush.horizontalGradient(gradientColors))
-                .padding(horizontal = 12.dp, vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(iconBgColor),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = title,
-                    tint = iconTint,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(9.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    fontFamily = HindSiliguriFontFamily,
-                    color = titleColor,
-                    fontSize = 13.5.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = subtitle,
-                    color = subtitleColor,
-                    fontSize = 10.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = titleColor.copy(alpha = 0.85f),
-                modifier = Modifier.size(19.dp)
-            )
         }
     }
 }
@@ -751,12 +746,12 @@ fun HomeNoticeItem(notice: Notice) {
                     if (notice.isPinned) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = if (madrasaColors.isDark) LuxuryBrightGold.copy(alpha = 0.2f) else Gold100,
+                            color = LuxuryBrightGold.copy(alpha = 0.2f),
                             modifier = Modifier.padding(end = 6.dp)
                         ) {
                             Text(
                                 text = "পিন্ড",
-                                color = if (madrasaColors.isDark) LuxuryBrightGold else Gold600,
+                                color = LuxuryBrightGold,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -830,25 +825,20 @@ fun HomeProjectItem(project: MadrasaProject) {
 
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = when {
-                        madrasaColors.isDark && project.status == "সম্পন্ন" -> LuxuryMintGreen.copy(alpha = 0.2f)
-                        madrasaColors.isDark && project.status == "পরিকল্পিত" -> LuxuryBrightGold.copy(alpha = 0.2f)
-                        madrasaColors.isDark -> LuxuryDarkEmerald
-                        project.status == "সম্পন্ন" -> Emerald100
-                        project.status == "পরিকল্পিত" -> Gold100
-                        else -> Teal700.copy(alpha = 0.15f)
+                    color = when (project.status) {
+                        "সম্পন্ন" -> LuxuryMintGreen.copy(alpha = 0.20f)
+                        "পরিকল্পিত" -> LuxuryBrightGold.copy(alpha = 0.20f)
+                        else -> Color(0xFF1A4E9E)
                     }
                 ) {
                     Text(
                         text = project.status,
                         fontSize = 10.5.sp,
                         fontWeight = FontWeight.Bold,
-                        color = when {
-                            madrasaColors.isDark && project.status == "সম্পন্ন" -> LuxuryMintGreen
-                            madrasaColors.isDark -> LuxuryBrightGold
-                            project.status == "সম্পন্ন" -> Emerald700
-                            project.status == "পরিকল্পিত" -> Gold600
-                            else -> Teal700
+                        color = when (project.status) {
+                            "সম্পন্ন" -> Color(0xFF6EE7B7)
+                            "পরিকল্পিত" -> LuxuryBrightGold
+                            else -> Color(0xFF93C5FD)
                         },
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
@@ -863,8 +853,8 @@ fun HomeProjectItem(project: MadrasaProject) {
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp)),
-                color = if (project.status == "সম্পন্ন") LuxuryMintGreen else Gold500,
-                trackColor = if (madrasaColors.isDark) Color(0xFF001911) else Sand100
+                color = if (project.status == "সম্পন্ন") Color(0xFF4ADE80) else SkyBlueAccent,
+                trackColor = Color(0xFF071E44)
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -874,15 +864,15 @@ fun HomeProjectItem(project: MadrasaProject) {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "সংগৃহীত: ${BengaliNumberUtils.formatTaka(project.raisedAmount)}",
+                    text = "সংগৃহীত: ${BengaliNumberUtils.formatRupeeTaka(project.raisedAmount)}",
                     fontSize = 11.5.sp,
-                    color = if (madrasaColors.isDark) LuxuryMintGreen else MaterialTheme.colorScheme.onSurface,
+                    color = Color(0xFF4ADE80),
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "লক্ষ্য: ${BengaliNumberUtils.formatTaka(project.targetAmount)} (${BengaliNumberUtils.toBengali(percentage)}%)",
+                    text = "লক্ষ্য: ${BengaliNumberUtils.formatRupeeTaka(project.targetAmount)} (${BengaliNumberUtils.toBengali(percentage)}%)",
                     fontSize = 11.5.sp,
-                    color = if (madrasaColors.isDark) LuxuryBrightGold else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = LuxuryBrightGold
                 )
             }
         }

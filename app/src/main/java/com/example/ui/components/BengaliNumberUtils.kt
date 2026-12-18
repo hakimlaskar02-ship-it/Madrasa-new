@@ -26,12 +26,23 @@ object BengaliNumberUtils {
         return sb.toString()
     }
 
+    fun formatEnglishNumber(amount: Long): String {
+        return NumberFormat.getNumberInstance(Locale.US).format(amount)
+    }
+
     fun formatTaka(amount: Long): String {
-        val formatted = NumberFormat.getNumberInstance(Locale.US).format(amount)
-        return toBengali(formatted) + " টাকা"
+        return "₹ " + formatEnglishNumber(amount) + " টাকা"
     }
 
     fun formatTaka(amount: Int): String {
+        return formatTaka(amount.toLong())
+    }
+
+    fun formatRupeeTaka(amount: Long): String {
+        return formatTaka(amount)
+    }
+
+    fun formatRupeeTaka(amount: Int): String {
         return formatTaka(amount.toLong())
     }
 

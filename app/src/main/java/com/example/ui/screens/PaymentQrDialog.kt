@@ -97,7 +97,7 @@ fun PaymentQrDialog(
                         Text(
                             text = "PhonePe • Google Pay • Paytm • Bank",
                             fontSize = 10.5.sp,
-                            color = MaterialTheme.colorScheme.primary
+                            color = com.example.ui.theme.LuxuryBrightGold
                         )
                     }
                 }
@@ -107,7 +107,7 @@ fun PaymentQrDialog(
                         Icon(
                             Icons.Default.Edit,
                             contentDescription = "Edit Payment Numbers",
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = com.example.ui.theme.LuxuryBrightGold
                         )
                     }
                 }
@@ -143,7 +143,7 @@ fun PaymentQrDialog(
                             Icon(
                                 Icons.Default.QrCodeScanner,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = Color(0xFF062758),
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -151,7 +151,7 @@ fun PaymentQrDialog(
                                 text = "যে কোনো UPI অ্যাপ দিয়ে স্ক্যান করুন",
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                                color = Color(0xFF062758)
                             )
                         }
                     }
@@ -167,8 +167,8 @@ fun PaymentQrDialog(
                     // PhonePe
                     PaymentMethodCard(
                         serviceName = "PhonePe",
-                        badgeBg = Color(0xFF5F259F).copy(alpha = 0.15f),
-                        badgeText = Color(0xFF5F259F),
+                        badgeBg = Color(0xFF9333EA).copy(alpha = 0.24f),
+                        badgeText = Color(0xFFE9D5FF),
                         accountNumber = paymentInfo.phonePeNumber,
                         note = "মোবাইল নম্বর",
                         onCopy = { copyToClipboard(paymentInfo.phonePeNumber, "PhonePe নম্বর") }
@@ -177,8 +177,8 @@ fun PaymentQrDialog(
                     // Google Pay
                     PaymentMethodCard(
                         serviceName = "Google Pay",
-                        badgeBg = Color(0xFF1A73E8).copy(alpha = 0.15f),
-                        badgeText = Color(0xFF1A73E8),
+                        badgeBg = Color(0xFF3B82F6).copy(alpha = 0.24f),
+                        badgeText = Color(0xFFBFDBFE),
                         accountNumber = paymentInfo.googlePayNumber,
                         note = "মোবাইল নম্বর",
                         onCopy = { copyToClipboard(paymentInfo.googlePayNumber, "Google Pay নম্বর") }
@@ -187,8 +187,8 @@ fun PaymentQrDialog(
                     // Paytm
                     PaymentMethodCard(
                         serviceName = "Paytm",
-                        badgeBg = Color(0xFF002E6E).copy(alpha = 0.15f),
-                        badgeText = Color(0xFF002E6E),
+                        badgeBg = Color(0xFF0EA5E9).copy(alpha = 0.24f),
+                        badgeText = Color(0xFF7DD3FC),
                         accountNumber = paymentInfo.paytmNumber,
                         note = "মোবাইল নম্বর",
                         onCopy = { copyToClipboard(paymentInfo.paytmNumber, "Paytm নম্বর") }
@@ -197,8 +197,8 @@ fun PaymentQrDialog(
                     // UPI ID
                     PaymentMethodCard(
                         serviceName = "UPI ID",
-                        badgeBg = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                        badgeText = MaterialTheme.colorScheme.primary,
+                        badgeBg = com.example.ui.theme.LuxuryBrightGold.copy(alpha = 0.20f),
+                        badgeText = com.example.ui.theme.LuxuryBrightGold,
                         accountNumber = paymentInfo.upiId,
                         note = "সরাসরি ট্রান্সফার",
                         onCopy = { copyToClipboard(paymentInfo.upiId, "UPI ID") }
@@ -215,7 +215,7 @@ fun PaymentQrDialog(
                                 Icon(
                                     Icons.Default.AccountBalance,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = com.example.ui.theme.LuxuryBrightGold,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -223,11 +223,11 @@ fun PaymentQrDialog(
                                     "ব্যাংক হিসাব বিবরণী (Bank Transfer)",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = com.example.ui.theme.LuxuryBrightGold
                                 )
                             }
                             Spacer(modifier = Modifier.height(6.dp))
-                            Text(paymentInfo.bankName, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(paymentInfo.bankName, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White)
                             Text("হিসাবের নাম: ${paymentInfo.bankAccountName}", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("শাখা: ${paymentInfo.bankBranch}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
@@ -242,13 +242,13 @@ fun PaymentQrDialog(
                                         text = "A/C: ${paymentInfo.bankAccountNumber}",
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = Color.White
                                     )
                                     Text(
                                         text = "IFSC: ${paymentInfo.bankIfsc}",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = Color(0xFF93C5FD)
                                     )
                                 }
                                 IconButton(
@@ -257,7 +257,7 @@ fun PaymentQrDialog(
                                     Icon(
                                         Icons.Default.ContentCopy,
                                         contentDescription = "Copy Account",
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = com.example.ui.theme.LuxuryBrightGold,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -369,7 +369,7 @@ fun PaymentMethodCard(
                 Icon(
                     imageVector = Icons.Default.ContentCopy,
                     contentDescription = "কপি করুন",
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = Color(0xFF66B2FF),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -476,7 +476,10 @@ fun EditPaymentSettingsDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("বাতিল") }
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+            ) { Text("বাতিল") }
         }
     )
 }

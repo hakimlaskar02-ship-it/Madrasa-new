@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -31,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -157,7 +159,7 @@ fun ImagePickerOptionDialog(
                         modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.CameraAlt, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Default.CameraAlt, contentDescription = null, tint = Color(0xFF66B2FF))
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text("ক্যামেরা দিয়ে ছবি তুলুন", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
@@ -179,7 +181,7 @@ fun ImagePickerOptionDialog(
                         modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Image, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Default.Image, contentDescription = null, tint = Color(0xFF66B2FF))
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text("গ্যালারি থেকে ছবি বেছে নিন", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
@@ -191,7 +193,10 @@ fun ImagePickerOptionDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+            ) {
                 Text("বাতিল")
             }
         }

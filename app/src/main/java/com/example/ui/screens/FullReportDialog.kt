@@ -238,12 +238,12 @@ fun FullReportDialog(
 
                     TabRow(
                         selectedTabIndex = selectedTab,
-                        containerColor = madrasaColors.cardBg,
-                        contentColor = if (madrasaColors.isDark) LuxuryBrightGold else MaterialTheme.colorScheme.primary,
+                        containerColor = Color(0xFF0E3066),
+                        contentColor = LuxuryBrightGold,
                         indicator = { tabPositions ->
                             TabRowDefaults.SecondaryIndicator(
                                 Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
-                                color = if (madrasaColors.isDark) LuxuryBrightGold else MaterialTheme.colorScheme.primary
+                                color = LuxuryBrightGold
                             )
                         }
                     ) {
@@ -326,13 +326,14 @@ fun FullReportDialog(
                                         text = generateCurrentTabReportText()
                                     )
                                 },
+                                border = BorderStroke(1.dp, Color(0xFF569BF0)),
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                 modifier = Modifier.testTag("copy_full_report_button")
                             ) {
-                                Icon(Icons.Default.ContentCopy, contentDescription = "কপি", modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.ContentCopy, contentDescription = "কপি", tint = Color(0xFFD6E9FF), modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("কপি", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                Text("কপি", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFFD6E9FF))
                             }
 
                             OutlinedButton(
@@ -345,13 +346,14 @@ fun FullReportDialog(
                                         memberSummaries = memberSummaries
                                     )
                                 },
+                                border = BorderStroke(1.dp, Color(0xFF569BF0)),
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                 modifier = Modifier.testTag("pdf_share_report_button")
                             ) {
                                 Icon(Icons.Default.PictureAsPdf, contentDescription = "PDF শেয়ার", tint = DangerCoral, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("PDF", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                Text("PDF", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFFD6E9FF))
                             }
 
                             Button(
@@ -683,7 +685,7 @@ private fun ChartsAnalyticsTab(
                     text = "অফিসিয়াল হিসাব প্রিন্ট / Save as PDF করুন",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (madrasaColors.isDark) LuxuryBrightGold else MaterialTheme.colorScheme.primary
+                    color = LuxuryBrightGold
                 )
             }
         }
@@ -779,13 +781,13 @@ private fun MonthFullReportCard(
                             text = "উঠেছে: ${BengaliNumberUtils.formatTaka(item.totalCollected)}",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (madrasaColors.isDark) LuxuryMintGreen else SuccessGreen
+                            color = Color(0xFF4ADE80)
                         )
                         Text(
                             text = "ব্যয়: ${BengaliNumberUtils.formatTaka(item.totalExpenses)}",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (madrasaColors.isDark) LuxuryBrightGold else Gold600
+                            color = LuxuryBrightGold
                         )
                     }
 
@@ -795,13 +797,13 @@ private fun MonthFullReportCard(
                         Text(
                             text = "✅ দিয়েছেন: ${BengaliNumberUtils.toBengali(item.paidEntries.size)} জন",
                             fontSize = 11.5.sp,
-                            color = if (madrasaColors.isDark) LuxuryMintGreen else SuccessGreen,
+                            color = Color(0xFF4ADE80),
                             fontWeight = FontWeight.Medium
                         )
                         Text(
                             text = "❌ বাকি: ${BengaliNumberUtils.toBengali(item.unpaidMembers.size)} জন",
                             fontSize = 11.5.sp,
-                            color = if (madrasaColors.isDark) DangerCoral else DangerRed,
+                            color = DangerCoral,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -812,7 +814,7 @@ private fun MonthFullReportCard(
                         Icon(
                             imageVector = Icons.Default.Share,
                             contentDescription = "এই মাসের রিপোর্ট শেয়ার করুন",
-                            tint = if (madrasaColors.isDark) LuxuryMintGreen else Color(0xFF15803D)
+                            tint = Color(0xFF6EE7B7)
                         )
                     }
                     Icon(
@@ -834,8 +836,8 @@ private fun MonthFullReportCard(
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = if (madrasaColors.isDark) LuxuryMintGreen.copy(alpha = 0.12f) else SuccessBg.copy(alpha = 0.55f),
-                        border = BorderStroke(1.dp, (if (madrasaColors.isDark) LuxuryMintGreen else SuccessGreen).copy(alpha = 0.35f)),
+                        color = LuxuryMintGreen.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, LuxuryMintGreen.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -843,13 +845,13 @@ private fun MonthFullReportCard(
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = if (madrasaColors.isDark) LuxuryMintGreen else SuccessGreen, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF4ADE80), modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "যারা চাঁদা দিয়েছেন (${BengaliNumberUtils.toBengali(item.paidEntries.size)} জন)",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.5.sp,
-                                    color = if (madrasaColors.isDark) LuxuryMintGreen else SuccessGreen
+                                    color = Color(0xFF4ADE80)
                                 )
                             }
                             if (item.paidEntries.isEmpty()) {
@@ -877,7 +879,7 @@ private fun MonthFullReportCard(
                                             text = "${BengaliNumberUtils.formatTaka(entry.amountPaid)}${if (entry.paymentMethod.isNotBlank()) " (${entry.paymentMethod})" else ""}",
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = if (madrasaColors.isDark) LuxuryMintGreen else SuccessGreen
+                                            color = Color(0xFF6EE7B7)
                                         )
                                     }
                                 }
@@ -887,8 +889,8 @@ private fun MonthFullReportCard(
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = if (madrasaColors.isDark) DangerCoral.copy(alpha = 0.12f) else DangerBg.copy(alpha = 0.6f),
-                        border = BorderStroke(1.dp, (if (madrasaColors.isDark) DangerCoral else DangerRed).copy(alpha = 0.35f)),
+                        color = DangerCoral.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, DangerCoral.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -896,20 +898,20 @@ private fun MonthFullReportCard(
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.HourglassBottom, contentDescription = null, tint = if (madrasaColors.isDark) DangerCoral else DangerRed, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.HourglassBottom, contentDescription = null, tint = DangerCoral, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "যারা এখনো দেননি (${BengaliNumberUtils.toBengali(item.unpaidMembers.size)} জন)",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.5.sp,
-                                    color = if (madrasaColors.isDark) DangerCoral else DangerRed
+                                    color = DangerCoral
                                 )
                             }
                             if (item.unpaidMembers.isEmpty()) {
                                 Text(
                                     text = "আলহামদুলিল্লাহ, এই মাসে কোনো বকেয়া নেই!",
                                     fontSize = 11.5.sp,
-                                    color = if (madrasaColors.isDark) LuxuryMintGreen else SuccessGreen
+                                    color = Color(0xFF4ADE80)
                                 )
                             } else {
                                 item.unpaidMembers.forEachIndexed { idx, m ->
@@ -930,7 +932,7 @@ private fun MonthFullReportCard(
                                             text = BengaliNumberUtils.formatTaka(m.monthlyDue),
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (madrasaColors.isDark) DangerCoral else DangerRed
+                                            color = DangerCoral
                                         )
                                     }
                                 }
@@ -944,13 +946,13 @@ private fun MonthFullReportCard(
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = null, tint = if (madrasaColors.isDark) LuxuryMintGreen else Color(0xFF15803D), modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Share, contentDescription = null, tint = Color(0xFF6EE7B7), modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "শুধু $monthTitle মাসের রিপোর্ট WhatsApp-এ শেয়ার করুন",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (madrasaColors.isDark) LuxuryMintGreen else Color(0xFF15803D)
+                            color = Color(0xFF6EE7B7)
                         )
                     }
                 }
@@ -963,8 +965,8 @@ private fun MonthFullReportCard(
 private fun MemberOverallReportCard(summary: MemberDuesSummary) {
     val madrasaColors = LocalMadrasaColors.current
     val hasDue = summary.unpaidMonthsCount > 0
-    val accentRed = if (madrasaColors.isDark) DangerCoral else DangerRed
-    val accentGreen = if (madrasaColors.isDark) LuxuryMintGreen else SuccessGreen
+    val accentRed = DangerCoral
+    val accentGreen = Color(0xFF4ADE80)
     Card(
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = madrasaColors.cardBg),

@@ -133,39 +133,59 @@ private val EmeraldDark = darkColorScheme(
     outline = LuxuryGold.copy(alpha = 0.48f)
 )
 
-// --- 2. Midnight Navy Scheme ---
-private val NavyLight = lightColorScheme(
-    primary = Color(0xFF1E3A8A),
+// --- 2. Rich Dark Royal Sapphire & Gold Scheme (DEFAULT) ---
+private val NavyLight = darkColorScheme(
+    primary = Color(0xFF2B7DE9),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFDBEAFE),
-    onPrimaryContainer = Color(0xFF172554),
-    secondary = LuxuryGold,
-    onSecondary = LuxuryForestGreen,
-    secondaryContainer = Color(0xFFFEF3C7),
-    onSecondaryContainer = Color(0xFF78350F),
-    background = Color(0xFFF6F8FC),
-    onBackground = Color(0xFF0F172A),
-    surface = Color.White,
-    onSurface = Color(0xFF0F172A),
-    surfaceVariant = Color(0xFFE2E8F0),
-    onSurfaceVariant = Color(0xFF1E293B),
-    outline = Color(0xFFCBD5E1)
+    primaryContainer = Color(0xFF194B99),
+    onPrimaryContainer = Color(0xFFE6F1FF),
+    secondary = LuxuryBrightGold,
+    onSecondary = Color(0xFF041A3E),
+    secondaryContainer = Color(0xFF3A2B07),
+    onSecondaryContainer = LuxuryBrightGold,
+    background = Color(0xFF0A244E),
+    onBackground = Color.White,
+    surface = Color(0xFF11356E),
+    onSurface = Color.White,
+    surfaceVariant = Color(0xFF1A4994),
+    onSurfaceVariant = Color(0xFFCDE2FC),
+    surfaceContainerLowest = Color(0xFF071A3C),
+    surfaceContainerLow = Color(0xFF0C2654),
+    surfaceContainer = Color(0xFF0E2D63),
+    surfaceContainerHigh = Color(0xFF11356E),
+    surfaceContainerHighest = Color(0xFF18458D),
+    surfaceDim = Color(0xFF071A3C),
+    surfaceBright = Color(0xFF18458D),
+    outline = Color(0xFF3E7BD6),
+    error = DangerCoral,
+    onError = Color(0xFF2D0409),
+    errorContainer = Color(0xFF471525),
+    onErrorContainer = Color(0xFFFCA5A5)
 )
 
 private val NavyDark = darkColorScheme(
-    primary = Color(0xFF60A5FA),
-    onPrimary = Color(0xFF0F1D47),
-    primaryContainer = Color(0xFF1E3A8A),
+    primary = SkyBlueBright,
+    onPrimary = Color(0xFF061B3A),
+    primaryContainer = NavyHeaderMid,
     onPrimaryContainer = Color(0xFFDBEAFE),
     secondary = LuxuryBrightGold,
     onSecondary = Color(0xFF2D1800),
-    background = Color(0xFF091224),
-    onBackground = LuxuryCreamWhite,
-    surface = Color(0xFF101D38),
-    onSurface = LuxuryCreamWhite,
-    surfaceVariant = Color(0xFF1B2B4E),
-    onSurfaceVariant = Color(0xFFE2E8F0),
-    outline = LuxuryGold.copy(alpha = 0.45f)
+    background = DarkBackground,
+    onBackground = Color.White,
+    surface = DarkSurface,
+    onSurface = Color.White,
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = Color(0xFFD8E7FB),
+    surfaceContainerLowest = Color(0xFF030F24),
+    surfaceContainerLow = Color(0xFF071B3B),
+    surfaceContainer = Color(0xFF0A224A),
+    surfaceContainerHigh = DarkSurface,
+    surfaceContainerHighest = DarkSurfaceVariant,
+    outline = LuxuryGold.copy(alpha = 0.45f),
+    error = DangerCoral,
+    onError = Color(0xFF2D0409),
+    errorContainer = Color(0xFF471525),
+    onErrorContainer = Color(0xFFFCA5A5)
 )
 
 // --- 3. Warm Amber Scheme ---
@@ -174,7 +194,7 @@ private val AmberLight = lightColorScheme(
     onPrimary = Color.White,
     primaryContainer = Color(0xFFFEF3C7),
     onPrimaryContainer = Color(0xFF451A03),
-    secondary = LuxuryRoyalEmerald,
+    secondary = Color(0xFF047857),
     onSecondary = Color.White,
     secondaryContainer = Color(0xFFD1FAE5),
     onSecondaryContainer = Color(0xFF062D1C),
@@ -193,7 +213,7 @@ private val AmberDark = darkColorScheme(
     primaryContainer = Color(0xFF6A310B),
     onPrimaryContainer = Color(0xFFFEF3C7),
     secondary = LuxuryMintGreen,
-    onSecondary = LuxuryForestGreen,
+    onSecondary = NavyDeepText,
     background = Color(0xFF1D1105),
     onBackground = Color(0xFFFFFBEB),
     surface = Color(0xFF2B1A09),
@@ -236,7 +256,7 @@ private val HighContrastDark = darkColorScheme(
     outline = LuxuryBrightGold.copy(alpha = 0.55f)
 )
 
-fun extraColorsForPreset(preset: AppThemePreset, darkTheme: Boolean = true): MadrasaExtraColors {
+fun extraColorsForPreset(preset: AppThemePreset, darkTheme: Boolean = false): MadrasaExtraColors {
     return when (preset) {
         AppThemePreset.ROYAL_TURQUOISE -> MadrasaExtraColors(
             headerBg = Color(0xFF032A34),
@@ -259,44 +279,44 @@ fun extraColorsForPreset(preset: AppThemePreset, darkTheme: Boolean = true): Mad
             mintAccent = Color(0xFF2DD4BF)
         )
         AppThemePreset.EMERALD -> MadrasaExtraColors(
-            headerBg = LuxuryForestGreen,
-            headerBgSecondary = LuxuryDarkEmerald,
+            headerBg = Color(0xFF033B1C),
+            headerBgSecondary = Color(0xFF086631),
             headerAccent = LuxuryBrightGold,
-            headerSubtext = LuxuryCreamWhite,
+            headerSubtext = Color.White,
             fabContainer = LuxuryBrightGold,
-            fabContent = LuxuryForestGreen,
-            previewPrimary = LuxuryDarkEmerald,
+            fabContent = Color(0xFF033B1C),
+            previewPrimary = Color(0xFF086631),
             previewSecondary = LuxuryGold,
             isDark = darkTheme,
-            canvasBgTop = if (darkTheme) LuxuryForestGreen else LuxuryCreamWhite,
-            canvasBgBottom = if (darkTheme) LuxuryDeepCanvas else Color(0xFFE6F0EA),
-            cardBg = if (darkTheme) LuxuryDarkCard else Color.White,
-            cardBgSecondary = if (darkTheme) LuxuryDarkEmerald else Color(0xFFEBF5EF),
-            cardBorder = if (darkTheme) LuxuryGold.copy(alpha = 0.42f) else LuxuryRoyalEmerald.copy(alpha = 0.20f),
-            navBarBg = LuxuryNavBg,
+            canvasBgTop = if (darkTheme) Color(0xFF032B15) else Color(0xFFF2FAF5),
+            canvasBgBottom = if (darkTheme) Color(0xFF021B0D) else Color(0xFFE6F4EC),
+            cardBg = if (darkTheme) Color(0xFF04361A) else Color.White,
+            cardBgSecondary = if (darkTheme) Color(0xFF064A24) else Color(0xFFEBF5EF),
+            cardBorder = if (darkTheme) LuxuryGold.copy(alpha = 0.42f) else Color(0xFF086631).copy(alpha = 0.20f),
+            navBarBg = Color(0xFF022612),
             goldBorder = LuxuryGold,
             brightGold = LuxuryBrightGold,
             mintAccent = LuxuryMintGreen
         )
         AppThemePreset.NAVY -> MadrasaExtraColors(
-            headerBg = Color(0xFF0B1736),
-            headerBgSecondary = Color(0xFF172B5E),
+            headerBg = NavyHeaderTop,
+            headerBgSecondary = NavyHeaderMid,
             headerAccent = LuxuryBrightGold,
-            headerSubtext = Color(0xFFDBEAFE),
-            fabContainer = LuxuryBrightGold,
-            fabContent = Color(0xFF0B1736),
-            previewPrimary = Color(0xFF1E3A8A),
-            previewSecondary = LuxuryGold,
+            headerSubtext = Color(0xFFE8F1FC),
+            fabContainer = Color(0xFF2B7DE9),
+            fabContent = Color.White,
+            previewPrimary = Color(0xFF11356E),
+            previewSecondary = LuxuryBrightGold,
             isDark = darkTheme,
-            canvasBgTop = if (darkTheme) Color(0xFF091224) else Color(0xFFF6F8FC),
-            canvasBgBottom = if (darkTheme) Color(0xFF050B18) else Color(0xFFE6ECF7),
-            cardBg = if (darkTheme) Color(0xFF101D38) else Color.White,
-            cardBgSecondary = if (darkTheme) Color(0xFF192B52) else Color(0xFFEDF2FC),
-            cardBorder = if (darkTheme) LuxuryGold.copy(alpha = 0.42f) else Color(0xFF1E3A8A).copy(alpha = 0.20f),
-            navBarBg = Color(0xFF071024),
+            canvasBgTop = if (darkTheme) DarkBackground else Color(0xFF0A244E),
+            canvasBgBottom = if (darkTheme) Color(0xFF041229) else Color(0xFF071A3C),
+            cardBg = if (darkTheme) DarkSurface else Color(0xFF11356E),
+            cardBgSecondary = if (darkTheme) DarkSurfaceVariant else Color(0xFF1A4994),
+            cardBorder = if (darkTheme) LuxuryGold.copy(alpha = 0.45f) else Color(0xFF3E7BD6),
+            navBarBg = NavyNavBgColor,
             goldBorder = LuxuryGold,
             brightGold = LuxuryBrightGold,
-            mintAccent = Color(0xFF60A5FA)
+            mintAccent = SkyBlueBright
         )
         AppThemePreset.AMBER -> MadrasaExtraColors(
             headerBg = Color(0xFF361705),
@@ -306,7 +326,7 @@ fun extraColorsForPreset(preset: AppThemePreset, darkTheme: Boolean = true): Mad
             fabContainer = LuxuryBrightGold,
             fabContent = Color(0xFF361705),
             previewPrimary = Color(0xFF92400E),
-            previewSecondary = LuxuryRoyalEmerald,
+            previewSecondary = Color(0xFF047857),
             isDark = darkTheme,
             canvasBgTop = if (darkTheme) Color(0xFF1F1206) else Color(0xFFFDFBF7),
             canvasBgBottom = if (darkTheme) Color(0xFF140B03) else Color(0xFFF5EFE4),
@@ -341,10 +361,12 @@ fun extraColorsForPreset(preset: AppThemePreset, darkTheme: Boolean = true): Mad
     }
 }
 
+private val NavyNavBgColor = Color(0xFF072B5E)
+
 @Composable
 fun MadrasaAppTheme(
-    themePreset: AppThemePreset = AppThemePreset.EMERALD,
-    darkTheme: Boolean = true,
+    themePreset: AppThemePreset = AppThemePreset.NAVY,
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme: ColorScheme = when (themePreset) {
@@ -363,8 +385,9 @@ fun MadrasaAppTheme(
             if (window != null) {
                 window.statusBarColor = Color.Transparent.toArgb()
                 window.navigationBarColor = Color.Transparent.toArgb()
-                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
-                WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
+                // Top header is deep royal navy blue, so status bar icons stay light/white
+                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+                WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = false
             }
         }
     }
@@ -380,7 +403,7 @@ fun MadrasaAppTheme(
 
 @Composable
 fun MyApplicationTheme(
-    darkTheme: Boolean = true,
+    darkTheme: Boolean = false,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {

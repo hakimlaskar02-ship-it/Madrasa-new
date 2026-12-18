@@ -105,7 +105,7 @@ data class PaymentInfo(
 )
 
 data class MadrasaProfile(
-    val name: String = "আল আজগার সিদ্দিকিয়া মাদ্রাসা",
+    val name: String = "আলী আজগার সিদ্দিকিয়া মাদ্রাসা",
     val subtitle: String = "সদস্য চাঁদা ও আয়-ব্যয় ব্যবস্থাপনা কমিটি (Kolkata)",
     val address: String = "কলকাতা, পশ্চিমবঙ্গ, ভারত",
     val establishedYear: String = "প্রতিষ্ঠিত: ২০২১",
@@ -120,14 +120,27 @@ class MadrasaViewModel(application: Application) : AndroidViewModel(application)
     val syncStatus: StateFlow<CloudSyncStatus>
     private val prefs = application.getSharedPreferences("madrasa_prefs", Context.MODE_PRIVATE)
 
-    // Theme preset & Dark/Light Luxury Mode (default: Dark Luxury Emerald + Royal Gold)
+    // Default theme matching the Royal Navy & Icy Blue Reference Screenshot
     private val _themePreset = MutableStateFlow(
-        AppThemePreset.values().find { it.id == prefs.getString("theme_preset", "emerald") } ?: AppThemePreset.EMERALD
+        run {
+            val initialized = prefs.getBoolean("navy_ref_default_v1", false)
+            if (!initialized) {
+                prefs.edit()
+                    .putBoolean("navy_ref_default_v1", true)
+                    .putString("theme_preset", AppThemePreset.NAVY.id)
+                    .putBoolean("is_dark_mode", false)
+                    .apply()
+                AppThemePreset.NAVY
+            } else {
+                AppThemePreset.values().find { it.id == prefs.getString("theme_preset", AppThemePreset.NAVY.id) }
+                    ?: AppThemePreset.NAVY
+            }
+        }
     )
     val themePreset: StateFlow<AppThemePreset> = _themePreset.asStateFlow()
 
     private val _isDarkMode = MutableStateFlow(
-        prefs.getBoolean("is_dark_mode", true)
+        prefs.getBoolean("is_dark_mode", false)
     )
     val isDarkMode: StateFlow<Boolean> = _isDarkMode.asStateFlow()
 
@@ -209,7 +222,10 @@ class MadrasaViewModel(application: Application) : AndroidViewModel(application)
     // Institution Profile & Real Building Photo (synced via Firestore & cached in SharedPreferences)
     private val _madrasaProfile = MutableStateFlow(
         MadrasaProfile(
-            name = prefs.getString("inst_name", null)?.ifBlank { null } ?: "আল আজগার সিদ্দিকিয়া মাদ্রাসা",
+            name = prefs.getString("inst_name", null)
+                ?.ifBlank { null }
+                ?.let { if (it == "আল আজগার সিদ্দিকিয়া মাদ্রাসা") "আলী আজগার সিদ্দিকিয়া মাদ্রাসা" else it }
+                ?: "আলী আজগার সিদ্দিকিয়া মাদ্রাসা",
             subtitle = prefs.getString("inst_subtitle", null)?.ifBlank { null } ?: "সদস্য চাঁদা ও আয়-ব্যয় ব্যবস্থাপনা কমিটি (Kolkata)",
             address = prefs.getString("inst_address", null)?.ifBlank { null } ?: "কলকাতা, পশ্চিমবঙ্গ, ভারত",
             establishedYear = prefs.getString("inst_established", null)?.ifBlank { null } ?: "প্রতিষ্ঠিত: ২০২১",
@@ -840,7 +856,7 @@ class MadrasaViewModel(application: Application) : AndroidViewModel(application)
         photoUrl: String
     ) {
         val updated = MadrasaProfile(
-            name = name.ifBlank { "আল আজগার সিদ্দিকিয়া মাদ্রাসা" },
+            name = name.ifBlank { "আলী আজগার সিদ্দিকিয়া মাদ্রাসা" },
             subtitle = subtitle.ifBlank { "সদস্য চাঁদা ও আয়-ব্যয় ব্যবস্থাপনা কমিটি (Kolkata)" },
             address = address.ifBlank { "কলকাতা, পশ্চিমবঙ্গ, ভারত" },
             establishedYear = establishedYear.ifBlank { "প্রতিষ্ঠিত: ২০২১" },

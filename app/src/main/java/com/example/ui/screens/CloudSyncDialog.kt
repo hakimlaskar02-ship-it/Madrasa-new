@@ -108,9 +108,9 @@ fun CloudSyncDialog(
                         },
                         contentDescription = null,
                         tint = when (syncStatus) {
-                            is CloudSyncStatus.Connected -> SuccessGreen
-                            is CloudSyncStatus.Syncing -> Gold600
-                            else -> Emerald800
+                            is CloudSyncStatus.Connected -> Color(0xFF4ADE80)
+                            is CloudSyncStatus.Syncing -> com.example.ui.theme.LuxuryBrightGold
+                            else -> Color(0xFF66B2FF)
                         },
                         modifier = Modifier.size(26.dp)
                     )
@@ -125,7 +125,7 @@ fun CloudSyncDialog(
                         Text(
                             text = "সকল সদস্যের ফোনে লাইভ আপডেট",
                             fontSize = 11.sp,
-                            color = Emerald700
+                            color = com.example.ui.theme.LuxuryBrightGold
                         )
                     }
                 }
@@ -205,32 +205,32 @@ fun CloudSyncDialog(
                 // Sync Status Banner
                 val (statusBg, statusBorder, statusText, statusSubtext, statusIconTint) = when (syncStatus) {
                     is CloudSyncStatus.Connected -> Tuple5(
-                        if (madrasaColors.isDark) Color(0xFF063827) else Color(0xFFE8F5E9),
-                        SuccessGreen.copy(alpha = 0.5f),
+                        Color(0xFF0A392C),
+                        Color(0xFF34D399).copy(alpha = 0.55f),
                         "🟢 লাইভ ক্লাউড ডাটাবেজ সক্রিয়",
                         "অ্যাডমিন কোনো তথ্য পরিবর্তন করলে সকল সদস্যের ফোনে স্বয়ংক্রিয়ভাবে আপডেট চলে যাবে।",
-                        if (madrasaColors.isDark) com.example.ui.theme.LuxuryMintGreen else SuccessGreen
+                        Color(0xFF4ADE80)
                     )
                     is CloudSyncStatus.Syncing -> Tuple5(
-                        if (madrasaColors.isDark) Color(0xFF332607) else Gold100,
-                        Gold500.copy(alpha = 0.5f),
+                        Color(0xFF3A2907),
+                        com.example.ui.theme.LuxuryBrightGold.copy(alpha = 0.55f),
                         "🔄 ক্লাউডে তথ্য আদান-প্রদান হচ্ছে...",
                         syncStatus.message,
-                        if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Gold600
+                        com.example.ui.theme.LuxuryBrightGold
                     )
                     is CloudSyncStatus.Error -> Tuple5(
-                        if (madrasaColors.isDark) Color(0xFF3B0D0D) else Color(0xFFFFEBEE),
-                        DangerRed.copy(alpha = 0.5f),
+                        Color(0xFF431624),
+                        Color(0xFFF87171).copy(alpha = 0.55f),
                         "⚠️ ক্লাউড সংযোগে ত্রুটি",
                         syncStatus.message,
-                        if (madrasaColors.isDark) com.example.ui.theme.DangerCoral else DangerRed
+                        com.example.ui.theme.DangerCoral
                     )
                     else -> Tuple5(
                         MaterialTheme.colorScheme.surfaceVariant,
-                        Gold400.copy(alpha = 0.35f),
+                        Gold400.copy(alpha = 0.45f),
                         "📱 লোকাল মেমোরি মোড (একই ফোন)",
                         "তথ্যগুলো বর্তমানে এই ফোনে সংরক্ষিত আছে। সবার ফোনে লাইভ দেখতে ক্লাউড কানেক্ট করুন বা হোয়াটসঅ্যাপে স্টেটমেন্ট শেয়ার করুন।",
-                        if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Emerald800
+                        com.example.ui.theme.LuxuryBrightGold
                     )
                 }
 
@@ -265,7 +265,7 @@ fun CloudSyncDialog(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Info, contentDescription = null, tint = Color(0xFF66B2FF), modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "কীভাবে সবার ফোনে কাজ করবে?",
@@ -297,7 +297,10 @@ fun CloudSyncDialog(
                             onRefreshFromCloud()
                             Toast.makeText(context, "ক্লাউড থেকে ডাটা আনা হচ্ছে...", Toast.LENGTH_SHORT).show()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Emerald800),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = Color.White
+                        ),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -313,24 +316,26 @@ fun CloudSyncDialog(
                                 onUploadAllToCloud()
                                 Toast.makeText(context, "ক্লাউডে তথ্য আপলোড শুরু হয়েছে", Toast.LENGTH_SHORT).show()
                             },
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF5CA4FF)),
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Default.CloudUpload, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.CloudUpload, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("লোকাল তথ্য ক্লাউডে আপলোড করুন", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                            Text("লোকাল তথ্য ক্লাউডে আপলোড করুন", fontSize = 12.5.sp, color = Color(0xFF93C5FD), fontWeight = FontWeight.SemiBold)
                         }
                     }
 
                     // Share Full Report to WhatsApp button
                     OutlinedButton(
                         onClick = onShareReportToWhatsApp,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF5CA4FF)),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Share, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("সব মাসের ফুল রিপোর্ট দেখুন ও WhatsApp শেয়ার", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                        Text("সব মাসের ফুল রিপোর্ট দেখুন ও WhatsApp শেয়ার", fontSize = 12.sp, color = Color(0xFF93C5FD), fontWeight = FontWeight.SemiBold)
                     }
 
                     // Custom Firebase Config Toggle (for Admin)
@@ -339,11 +344,11 @@ fun CloudSyncDialog(
                             onClick = { showConfigFields = !showConfigFields },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Default.Settings, contentDescription = null, tint = Gold600, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Settings, contentDescription = null, tint = com.example.ui.theme.LuxuryBrightGold, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = if (showConfigFields) "Firebase সেটিংস লুকান" else "Firebase প্রোজেক্ট সেটিংস (ঐচ্ছিক)",
-                                color = Gold600,
+                                color = com.example.ui.theme.LuxuryBrightGold,
                                 fontSize = 12.sp
                             )
                         }
@@ -354,7 +359,7 @@ fun CloudSyncDialog(
                 if (showConfigFields && isAdmin) {
                     Card(
                         shape = RoundedCornerShape(10.dp),
-                        colors = CardDefaults.cardColors(containerColor = Sand100),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -403,7 +408,10 @@ fun CloudSyncDialog(
                                         Toast.makeText(context, "Project ID এবং API Key আবশ্যক", Toast.LENGTH_SHORT).show()
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Emerald800),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = Color.White
+                                ),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text("সংরক্ষণ ও সংযোগ করুন", fontSize = 12.sp)
@@ -416,7 +424,10 @@ fun CloudSyncDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
-                colors = ButtonDefaults.buttonColors(containerColor = Emerald800)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = Color.White
+                )
             ) {
                 Text("ঠিক আছে")
             }

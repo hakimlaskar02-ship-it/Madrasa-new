@@ -69,7 +69,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.data.model.Expense
 import com.example.ui.components.BengaliNumberUtils
+import com.example.ui.components.Extruded3DText
 import com.example.ui.theme.DangerRed
+import com.example.ui.theme.HindSiliguriFontFamily
 import com.example.ui.util.ImagePickerOptionDialog
 import com.example.ui.util.ImageUtils
 import com.example.ui.util.SmartImage
@@ -159,18 +161,34 @@ fun ExpensesScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text(
+                        Extruded3DText(
                             text = "মাদ্রাসার যাবতীয় ব্যয়",
-                            color = Color.White,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontFamily = HindSiliguriFontFamily,
+                                color = Color.White,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            extrudeColor = Color(0xFF031430),
+                            highlightColor = Color.Transparent,
+                            shadowColor = Color.Black.copy(alpha = 0.55f),
+                            extrudeOffsetX = 0.9.dp,
+                            extrudeOffsetY = 1.5.dp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
-                        Text(
+                        Extruded3DText(
                             text = "মোট ব্যয়: ${BengaliNumberUtils.formatTaka(totalAmount)}",
-                            color = madrasaColors.headerAccent,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontFamily = HindSiliguriFontFamily,
+                                color = madrasaColors.headerAccent,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            extrudeColor = Color(0xFF031430),
+                            highlightColor = Color.Transparent,
+                            shadowColor = Color.Black.copy(alpha = 0.50f),
+                            extrudeOffsetX = 0.7.dp,
+                            extrudeOffsetY = 1.2.dp
                         )
                     }
 
@@ -207,10 +225,10 @@ fun ExpensesScreen(
                         onClick = { selectedCategoryFilter = cat },
                         label = { Text(cat, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            selectedContainerColor = Color(0xFF2B7DE9),
+                            selectedLabelColor = Color.White,
+                            containerColor = Color(0xFF143C7B),
+                            labelColor = Color(0xFFCDE2FC)
                         ),
                         shape = RoundedCornerShape(16.dp)
                     )
@@ -500,7 +518,7 @@ fun ExpenseCard(
                         text = BengaliNumberUtils.formatTaka(expense.amount),
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
-                        color = if (madrasaColors.isDark) com.example.ui.theme.LuxuryBrightGold else Color(0xFFD97706)
+                        color = com.example.ui.theme.LuxuryBrightGold
                     )
                 }
             }
@@ -509,10 +527,10 @@ fun ExpenseCard(
                 Spacer(modifier = Modifier.width(2.dp))
                 Row {
                     IconButton(onClick = onEdit) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = com.example.ui.theme.LuxuryGold, modifier = Modifier.size(19.dp))
+                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = com.example.ui.theme.LuxuryBrightGold, modifier = Modifier.size(19.dp))
                     }
                     IconButton(onClick = onDelete) {
-                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = DangerRed, modifier = Modifier.size(19.dp))
+                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = com.example.ui.theme.DangerCoral, modifier = Modifier.size(19.dp))
                     }
                 }
             }
@@ -612,7 +630,8 @@ fun ExpenseFormDialog(
                         Row(modifier = Modifier.padding(top = 4.dp)) {
                             TextButton(
                                 onClick = { showImagePickerDialog = true },
-                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFF93C5FD))
                             ) {
                                 Text(if (receiptPhotoUrl.isNotBlank()) "ছবি পরিবর্তন" else "ছবি তুলুন / বাছুন", fontSize = 11.sp)
                             }
@@ -621,7 +640,7 @@ fun ExpenseFormDialog(
                                     onClick = { receiptPhotoUrl = "" },
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
-                                    Text("মুছে দিন", color = DangerRed, fontSize = 11.sp)
+                                    Text("মুছে দিন", color = com.example.ui.theme.DangerCoral, fontSize = 11.sp)
                                 }
                             }
                         }
@@ -709,7 +728,10 @@ fun ExpenseFormDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+            ) {
                 Text("বাতিল")
             }
         }

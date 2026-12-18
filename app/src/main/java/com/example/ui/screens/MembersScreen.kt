@@ -89,8 +89,10 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.DueRecord
 import com.example.data.model.Member
 import com.example.ui.components.BengaliNumberUtils
+import com.example.ui.components.Extruded3DText
 import com.example.ui.theme.DangerBg
 import com.example.ui.theme.DangerRed
+import com.example.ui.theme.HindSiliguriFontFamily
 import com.example.ui.theme.LocalMadrasaColors
 import com.example.ui.theme.SuccessBg
 import com.example.ui.theme.SuccessGreen
@@ -237,18 +239,34 @@ fun MembersScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text(
+                            Extruded3DText(
                                 text = "কমিটির সদস্যবৃন্দ",
-                                color = Color.White,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold
+                                style = androidx.compose.ui.text.TextStyle(
+                                    fontFamily = HindSiliguriFontFamily,
+                                    color = Color.White,
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                extrudeColor = Color(0xFF031430),
+                                highlightColor = Color.Transparent,
+                                shadowColor = Color.Black.copy(alpha = 0.55f),
+                                extrudeOffsetX = 0.9.dp,
+                                extrudeOffsetY = 1.5.dp
                             )
                             Spacer(modifier = Modifier.height(2.dp))
-                            Text(
+                            Extruded3DText(
                                 text = "মোট ${BengaliNumberUtils.toBengali(members.size)} জন সদস্য নিবন্ধিত",
-                                color = madrasaColors.headerAccent,
-                                fontSize = 12.5.sp,
-                                fontWeight = FontWeight.SemiBold
+                                style = androidx.compose.ui.text.TextStyle(
+                                    fontFamily = HindSiliguriFontFamily,
+                                    color = madrasaColors.headerAccent,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                extrudeColor = Color(0xFF031430),
+                                highlightColor = Color.Transparent,
+                                shadowColor = Color.Black.copy(alpha = 0.50f),
+                                extrudeOffsetX = 0.7.dp,
+                                extrudeOffsetY = 1.2.dp
                             )
                         }
 
@@ -324,11 +342,19 @@ fun MembersScreen(
                                     color = Color.White.copy(alpha = 0.8f),
                                     fontSize = 10.5.sp
                                 )
-                                Text(
+                                Extruded3DText(
                                     text = BengaliNumberUtils.formatTaka(totalPendingAmountAllMembers),
-                                    color = madrasaColors.headerAccent,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.ExtraBold
+                                    style = androidx.compose.ui.text.TextStyle(
+                                        fontFamily = HindSiliguriFontFamily,
+                                        color = madrasaColors.headerAccent,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    ),
+                                    extrudeColor = Color(0xFF031430),
+                                    highlightColor = Color.Transparent,
+                                    shadowColor = Color.Black.copy(alpha = 0.55f),
+                                    extrudeOffsetX = 0.8.dp,
+                                    extrudeOffsetY = 1.3.dp
                                 )
                             }
                         }
@@ -383,7 +409,9 @@ fun MembersScreen(
                     label = { Text("সবাই (${BengaliNumberUtils.toBengali(members.size)})", fontSize = 11.5.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        containerColor = Color(0xFF153E80),
+                        labelColor = Color(0xFFD6E9FF)
                     ),
                     shape = RoundedCornerShape(16.dp)
                 )
@@ -400,8 +428,8 @@ fun MembersScreen(
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = DangerRed,
                         selectedLabelColor = Color.White,
-                        containerColor = DangerBg,
-                        labelColor = DangerRed
+                        containerColor = com.example.ui.theme.DangerCoral.copy(alpha = 0.18f),
+                        labelColor = Color(0xFFFCA5A5)
                     ),
                     shape = RoundedCornerShape(16.dp)
                 )
@@ -412,8 +440,8 @@ fun MembersScreen(
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = SuccessGreen,
                         selectedLabelColor = Color.White,
-                        containerColor = SuccessBg,
-                        labelColor = SuccessGreen
+                        containerColor = com.example.ui.theme.LuxuryMintGreen.copy(alpha = 0.18f),
+                        labelColor = Color(0xFF6EE7B7)
                     ),
                     shape = RoundedCornerShape(16.dp)
                 )
@@ -430,7 +458,9 @@ fun MembersScreen(
                     label = { Text("বেশি বকেয়া আগে", fontSize = 11.5.sp) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.secondary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onSecondary
+                        selectedLabelColor = MaterialTheme.colorScheme.onSecondary,
+                        containerColor = Color(0xFF153E80),
+                        labelColor = Color(0xFFD6E9FF)
                     ),
                     shape = RoundedCornerShape(16.dp)
                 )
@@ -451,10 +481,10 @@ fun MembersScreen(
                         onClick = { onDesignationSelected(designation) },
                         label = { Text(designation, fontSize = 11.5.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            selectedContainerColor = Color(0xFF2B7DE9),
+                            selectedLabelColor = Color.White,
+                            containerColor = Color(0xFF143C7B),
+                            labelColor = Color(0xFFCDE2FC)
                         ),
                         shape = RoundedCornerShape(16.dp)
                     )
@@ -580,7 +610,10 @@ fun MembersScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { memberToDelete = null }) {
+                TextButton(
+                    onClick = { memberToDelete = null },
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+                ) {
                     Text("বাতিল")
                 }
             }
@@ -781,7 +814,7 @@ fun MemberCard(
                         Icon(
                             imageVector = Icons.Default.Call,
                             contentDescription = "কল করুন",
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = Color(0xFF66B2FF),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -791,7 +824,7 @@ fun MemberCard(
                             Icon(
                                 imageVector = Icons.Default.Edit,
                                 contentDescription = "সম্পাদনা",
-                                tint = Color(0xFFD97706),
+                                tint = com.example.ui.theme.LuxuryBrightGold,
                                 modifier = Modifier.size(19.dp)
                             )
                         }
@@ -800,7 +833,7 @@ fun MemberCard(
                             Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = "মুছে ফেলুন",
-                                tint = DangerRed,
+                                tint = com.example.ui.theme.DangerCoral,
                                 modifier = Modifier.size(19.dp)
                             )
                         }
@@ -811,18 +844,18 @@ fun MemberCard(
             Spacer(modifier = Modifier.height(10.dp))
 
             // Per-Member Dues Status Bar (Shows how many months & amount are pending)
-            val dueAccentRed = if (madrasaColors.isDark) com.example.ui.theme.DangerCoral else DangerRed
-            val dueAccentGreen = if (madrasaColors.isDark) com.example.ui.theme.LuxuryMintGreen else SuccessGreen
+            val dueAccentRed = com.example.ui.theme.DangerCoral
+            val dueAccentGreen = Color(0xFF4ADE80)
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = if (unpaidCount > 0) {
-                    if (madrasaColors.isDark) dueAccentRed.copy(alpha = 0.14f) else DangerBg.copy(alpha = 0.7f)
+                    dueAccentRed.copy(alpha = 0.16f)
                 } else {
-                    if (madrasaColors.isDark) dueAccentGreen.copy(alpha = 0.14f) else SuccessBg.copy(alpha = 0.75f)
+                    dueAccentGreen.copy(alpha = 0.16f)
                 },
                 border = BorderStroke(
                     1.dp,
-                    if (unpaidCount > 0) dueAccentRed.copy(alpha = 0.32f) else dueAccentGreen.copy(alpha = 0.32f)
+                    if (unpaidCount > 0) dueAccentRed.copy(alpha = 0.36f) else dueAccentGreen.copy(alpha = 0.36f)
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -866,7 +899,7 @@ fun MemberCard(
                                             "বাকি: $monthsPreview"
                                         },
                                         fontSize = 10.5.sp,
-                                        color = if (madrasaColors.isDark) dueAccentRed.copy(alpha = 0.9f) else Color(0xFF991B1B),
+                                        color = Color(0xFFFCA5A5),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -881,7 +914,7 @@ fun MemberCard(
                                 Text(
                                     text = "জমা: ${BengaliNumberUtils.toBengali(paidCount)} মাস (${BengaliNumberUtils.formatTaka(duesSummary?.totalPaidAmount ?: 0L)})",
                                     fontSize = 10.5.sp,
-                                    color = if (madrasaColors.isDark) dueAccentGreen.copy(alpha = 0.9f) else Color(0xFF166534)
+                                    color = Color(0xFF86EFAC)
                                 )
                             }
                         }
@@ -893,7 +926,7 @@ fun MemberCard(
                     ) {
                         Text(
                             text = if (isAdmin && unpaidCount > 0) "হিসাব / জমা" else "বিস্তারিত",
-                            color = if (unpaidCount > 0) Color.White else MaterialTheme.colorScheme.onPrimary,
+                            color = Color.White,
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -1001,7 +1034,8 @@ fun MemberFormDialog(
                         Row(modifier = Modifier.padding(top = 4.dp)) {
                             TextButton(
                                 onClick = { showImagePickerDialog = true },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFF93C5FD))
                             ) {
                                 Text(if (photoUrl.isNotBlank()) "ছবি পরিবর্তন" else "ছবি তুলুন / বাছুন", fontSize = 11.5.sp)
                             }
@@ -1010,7 +1044,7 @@ fun MemberFormDialog(
                                     onClick = { photoUrl = "" },
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
-                                    Text("মুছে দিন", color = DangerRed, fontSize = 11.5.sp)
+                                    Text("মুছে দিন", color = com.example.ui.theme.DangerCoral, fontSize = 11.5.sp)
                                 }
                             }
                         }
@@ -1114,7 +1148,10 @@ fun MemberFormDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+            ) {
                 Text("বাতিল")
             }
         }
@@ -1186,7 +1223,7 @@ fun MemberDetailsDialog(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Text(member.name, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(member.designation, fontSize = 12.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                        Text(member.designation, fontSize = 12.sp, color = com.example.ui.theme.LuxuryBrightGold, fontWeight = FontWeight.SemiBold)
                     }
                 }
 
@@ -1194,7 +1231,7 @@ fun MemberDetailsDialog(
                     Icon(
                         imageVector = Icons.Default.Share,
                         contentDescription = "হিসাব শেয়ার করুন",
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = com.example.ui.theme.LuxuryBrightGold,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -1215,10 +1252,10 @@ fun MemberDetailsDialog(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = if (unpaidCount > 0) DangerBg else SuccessBg,
+                        color = if (unpaidCount > 0) Color(0xFF471525) else Color(0xFF093B2C),
                         border = BorderStroke(
                             1.dp,
-                            if (unpaidCount > 0) DangerRed.copy(alpha = 0.35f) else SuccessGreen.copy(alpha = 0.35f)
+                            if (unpaidCount > 0) Color(0xFFF87171).copy(alpha = 0.55f) else Color(0xFF4ADE80).copy(alpha = 0.55f)
                         ),
                         modifier = Modifier.weight(1f)
                     ) {
@@ -1227,28 +1264,28 @@ fun MemberDetailsDialog(
                                 text = "বকেয়া বাকি",
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (unpaidCount > 0) DangerRed else SuccessGreen
+                                color = if (unpaidCount > 0) Color(0xFFFCA5A5) else Color(0xFF86EFAC)
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = if (unpaidCount > 0) "${BengaliNumberUtils.toBengali(unpaidCount)} মাস" else "০ মাস ✓",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (unpaidCount > 0) DangerRed else SuccessGreen
+                                color = if (unpaidCount > 0) Color(0xFFFF8A8A) else Color(0xFF4ADE80)
                             )
                             Text(
                                 text = BengaliNumberUtils.formatTaka(totalDue),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (unpaidCount > 0) Color(0xFF991B1B) else Color(0xFF166534)
+                                color = Color.White
                             )
                         }
                     }
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                        color = Color(0xFF16438A),
+                        border = BorderStroke(1.dp, Color(0xFF5CA4FF).copy(alpha = 0.55f)),
                         modifier = Modifier.weight(1f)
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
@@ -1256,20 +1293,20 @@ fun MemberDetailsDialog(
                                 text = "মোট পরিশোধ",
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary
+                                color = Color(0xFFBFDBFE)
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "${BengaliNumberUtils.toBengali(paidCount)} মাস",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.primary
+                                color = com.example.ui.theme.LuxuryBrightGold
                             )
                             Text(
                                 text = BengaliNumberUtils.formatTaka(totalPaid),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                color = Color.White
                             )
                         }
                     }
@@ -1283,7 +1320,10 @@ fun MemberDetailsDialog(
                     DetailRow(icon = Icons.Default.Person, label = "হিসাব শুরু:", value = member.joinedDate)
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 2.dp),
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+                )
 
                 // Month-by-Month Breakdown Ledger
                 Row(
@@ -1295,7 +1335,7 @@ fun MemberDetailsDialog(
                         Icon(
                             imageVector = Icons.Default.CalendarMonth,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = com.example.ui.theme.LuxuryBrightGold,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -1310,7 +1350,7 @@ fun MemberDetailsDialog(
                         Text(
                             text = "ট্যাপ করে জমা নিন",
                             fontSize = 10.5.sp,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = com.example.ui.theme.LuxuryBrightGold,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -1330,10 +1370,10 @@ fun MemberDetailsDialog(
                             val yStr = BengaliNumberUtils.toBengali(item.year)
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
-                                color = if (item.isPaid) SuccessBg.copy(alpha = 0.5f) else DangerBg.copy(alpha = 0.55f),
+                                color = if (item.isPaid) Color(0xFF0A392C) else Color(0xFF431624),
                                 border = BorderStroke(
                                     1.dp,
-                                    if (item.isPaid) SuccessGreen.copy(alpha = 0.25f) else DangerRed.copy(alpha = 0.25f)
+                                    if (item.isPaid) Color(0xFF34D399).copy(alpha = 0.45f) else Color(0xFFF87171).copy(alpha = 0.45f)
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1353,7 +1393,7 @@ fun MemberDetailsDialog(
                                             text = "$mName $yStr",
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 12.5.sp,
-                                            color = MaterialTheme.colorScheme.onSurface
+                                            color = Color.White
                                         )
                                         if (item.isPaid) {
                                             val methodStr = item.paymentMethod.takeIf { it.isNotBlank() && it != "নগদ" } ?: "ক্যাশ (Cash)"
@@ -1361,13 +1401,13 @@ fun MemberDetailsDialog(
                                                 text = "${BengaliNumberUtils.formatTaka(item.amountPaid)} • $methodStr" +
                                                     if (item.paymentDate.isNotBlank()) " (${item.paymentDate})" else "",
                                                 fontSize = 10.5.sp,
-                                                color = SuccessGreen
+                                                color = Color(0xFF6EE7B7)
                                             )
                                         } else {
                                             Text(
                                                 text = "বকেয়া: ${BengaliNumberUtils.formatTaka(item.expectedAmount)}",
                                                 fontSize = 10.5.sp,
-                                                color = DangerRed,
+                                                color = Color(0xFFFCA5A5),
                                                 fontWeight = FontWeight.Medium
                                             )
                                         }
@@ -1401,21 +1441,31 @@ fun MemberDetailsDialog(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Button(
                     onClick = onCall,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = Color.White
+                    )
                 ) {
                     Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("কল")
                 }
                 if (isAdmin) {
-                    OutlinedButton(onClick = onEdit) {
+                    OutlinedButton(
+                        onClick = onEdit,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF93C5FD)),
+                        border = BorderStroke(1.dp, Color(0xFF5CA4FF))
+                    ) {
                         Text("সম্পাদনা")
                     }
                 }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+            ) {
                 Text("বন্ধ করুন")
             }
         }
@@ -1428,7 +1478,7 @@ fun DetailRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Stri
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+        Icon(icon, contentDescription = null, tint = Color(0xFF66B2FF), modifier = Modifier.size(16.dp))
         Spacer(modifier = Modifier.width(8.dp))
         Text(label, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.width(6.dp))

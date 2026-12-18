@@ -344,9 +344,13 @@ class FirebaseSyncManager(
     }
 
     private fun parseMadrasaProfile(snapshot: DocumentSnapshot): MadrasaProfile {
+        val rawName = snapshot.getString("name")?.ifBlank { null }
+        val normalizedName = when (rawName) {
+            null, "আল আজগার সিদ্দিকিয়া মাদ্রাসা" -> "আলী আজগার সিদ্দিকিয়া মাদ্রাসা"
+            else -> rawName
+        }
         return MadrasaProfile(
-            name = snapshot.getString("name")?.ifBlank { "আল আজগার সিদ্দিকিয়া মাদ্রাসা" }
-                ?: "আল আজগার সিদ্দিকিয়া মাদ্রাসা",
+            name = normalizedName,
             subtitle = snapshot.getString("subtitle")?.ifBlank { "সদস্য চাঁদা ও আয়-ব্যয় ব্যবস্থাপনা কমিটি (Kolkata)" }
                 ?: "সদস্য চাঁদা ও আয়-ব্যয় ব্যবস্থাপনা কমিটি (Kolkata)",
             address = snapshot.getString("address")?.ifBlank { "কলকাতা, পশ্চিমবঙ্গ, ভারত" }

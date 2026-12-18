@@ -140,7 +140,7 @@ fun AdminAuthDialog(
             onDismissRequest = onDismiss,
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LockOpen, contentDescription = null, tint = SuccessGreen, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Default.LockOpen, contentDescription = null, tint = Color(0xFF4ADE80), modifier = Modifier.size(24.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("অ্যাডমিন সেটিংস ও প্রোফাইল", fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 }
@@ -183,7 +183,7 @@ fun AdminAuthDialog(
                                 text = "মাদ্রাসার আসল ভবনের ছবি",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.5.sp,
-                                color = MaterialTheme.colorScheme.primary
+                                color = com.example.ui.theme.LuxuryBrightGold
                             )
 
                             Box(
@@ -263,7 +263,8 @@ fun AdminAuthDialog(
                                             onUpdateMadrasaPhoto("")
                                             Toast.makeText(context, "ছবি সরানো হয়েছে", Toast.LENGTH_SHORT).show()
                                         },
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed),
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = com.example.ui.theme.DangerCoral),
+                                        border = BorderStroke(1.dp, com.example.ui.theme.DangerCoral.copy(alpha = 0.55f)),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
                                         Icon(Icons.Default.DeleteOutline, contentDescription = "ছবি মুছুন", modifier = Modifier.size(17.dp))
@@ -274,6 +275,8 @@ fun AdminAuthDialog(
                             OutlinedButton(
                                 onClick = { showEditProfileDialog = true },
                                 modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF93C5FD)),
+                                border = BorderStroke(1.dp, Color(0xFF5CA4FF)),
                                 shape = RoundedCornerShape(10.dp)
                             ) {
                                 Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -286,6 +289,8 @@ fun AdminAuthDialog(
                     OutlinedButton(
                         onClick = { showChangePinDialog = true },
                         modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF93C5FD)),
+                        border = BorderStroke(1.dp, Color(0xFF5CA4FF)),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Icon(Icons.Default.Key, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -297,7 +302,8 @@ fun AdminAuthDialog(
                         onClick = { showResetConfirmDialog = true },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = DangerRed)
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = com.example.ui.theme.DangerCoral),
+                        border = BorderStroke(1.dp, com.example.ui.theme.DangerCoral.copy(alpha = 0.55f))
                     ) {
                         Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
@@ -317,7 +323,10 @@ fun AdminAuthDialog(
                 }
             },
             dismissButton = {
-                TextButton(onClick = onDismiss) {
+                TextButton(
+                    onClick = onDismiss,
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+                ) {
                     Text("বন্ধ করুন")
                 }
             }
@@ -328,7 +337,7 @@ fun AdminAuthDialog(
             onDismissRequest = onDismiss,
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Security, contentDescription = null, tint = Emerald800, modifier = Modifier.size(22.dp))
+                    Icon(Icons.Default.Security, contentDescription = null, tint = com.example.ui.theme.LuxuryBrightGold, modifier = Modifier.size(22.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("অ্যাডমিন লগইন", fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 }
@@ -441,7 +450,7 @@ fun AdminAuthDialog(
                     if (errorMessage.isNotBlank()) {
                         Text(
                             text = errorMessage,
-                            color = DangerRed,
+                            color = com.example.ui.theme.DangerCoral,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -459,13 +468,19 @@ fun AdminAuthDialog(
                         }
                     },
                     modifier = Modifier.testTag("admin_login_submit_button"),
-                    colors = ButtonDefaults.buttonColors(containerColor = Emerald800)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = Color.White
+                    )
                 ) {
                     Text("লগইন করুন")
                 }
             },
             dismissButton = {
-                TextButton(onClick = onDismiss) {
+                TextButton(
+                    onClick = onDismiss,
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+                ) {
                     Text("বাতিল")
                 }
             }
@@ -540,7 +555,10 @@ fun AdminAuthDialog(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showResetConfirmDialog = false }) {
+                TextButton(
+                    onClick = { showResetConfirmDialog = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+                ) {
                     Text("বাতিল")
                 }
             }
@@ -617,7 +635,10 @@ fun EditMadrasaProfileDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("বাতিল") }
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+            ) { Text("বাতিল") }
         }
     )
 }
@@ -671,7 +692,7 @@ fun ChangePinDialog(
                 )
 
                 if (errorMsg.isNotBlank()) {
-                    Text(errorMsg, color = DangerRed, fontSize = 12.sp)
+                    Text(errorMsg, color = com.example.ui.theme.DangerCoral, fontSize = 12.sp)
                 }
             }
         },
@@ -689,13 +710,19 @@ fun ChangePinDialog(
                         }
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = Emerald800)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = Color.White
+                )
             ) {
                 Text("পরিবর্তন করুন")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("বাতিল") }
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFD6E9FF))
+            ) { Text("বাতিল") }
         }
     )
 }

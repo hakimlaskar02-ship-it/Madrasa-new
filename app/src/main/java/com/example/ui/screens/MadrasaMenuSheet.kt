@@ -79,10 +79,13 @@ fun MadrasaMenuSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val madrasaColors = LocalMadrasaColors.current
 
+    val lightAwareAccent = LuxuryBrightGold
+    val lightAwareGreen = Color(0xFF4ADE80)
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = if (madrasaColors.isDark) LuxuryForestGreen else MaterialTheme.colorScheme.surface,
+        containerColor = madrasaColors.canvasBgTop,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
     ) {
@@ -172,26 +175,26 @@ fun MadrasaMenuSheet(
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(CircleShape)
-                                .background(LuxuryBrightGold.copy(alpha = 0.16f)),
+                                .background(lightAwareAccent.copy(alpha = 0.14f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = if (isDarkMode) Icons.Default.DarkMode else Icons.Default.LightMode,
                                 contentDescription = null,
-                                tint = LuxuryBrightGold,
+                                tint = lightAwareAccent,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = if (isDarkMode) "ডার্ক লাক্সারি মোড" else "লাইট মোড সক্রিয়",
+                                text = if (isDarkMode) "ডিপ মিডনাইট মোড" else "রয়েল স্যাফায়ার ডার্ক মোড সক্রিয়",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "পান্না ও সোনালী / উজ্জ্বল থিম পরিবর্তন করুন",
+                                text = "পছন্দমতো রঙ ও লাইট/ডার্ক থিম পরিবর্তন করুন",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -212,7 +215,7 @@ fun MadrasaMenuSheet(
 
             MenuActionRow(
                 icon = Icons.Default.Assessment,
-                iconTint = LuxuryMintGreen,
+                iconTint = lightAwareGreen,
                 title = "পূর্ণ রিপোর্ট, চার্ট ও PDF",
                 subtitle = "মাসভিত্তিক ও সদস্যভিত্তিক হিসাব, গ্রাফ ও WhatsApp শেয়ার",
                 onClick = {
@@ -223,7 +226,7 @@ fun MadrasaMenuSheet(
 
             MenuActionRow(
                 icon = Icons.Default.QrCode2,
-                iconTint = LuxuryBrightGold,
+                iconTint = lightAwareAccent,
                 title = "চাঁদা ও অনুদান QR / ব্যাংক",
                 subtitle = "PhonePe, GPay, Paytm ও ব্যাংক অ্যাকাউন্ট তথ্য",
                 onClick = {
@@ -234,7 +237,7 @@ fun MadrasaMenuSheet(
 
             MenuActionRow(
                 icon = Icons.Default.Palette,
-                iconTint = LuxuryBrightGold,
+                iconTint = lightAwareAccent,
                 title = "রঙের থিম নির্বাচন",
                 subtitle = currentTheme.title,
                 onClick = {
@@ -245,7 +248,7 @@ fun MadrasaMenuSheet(
 
             MenuActionRow(
                 icon = Icons.Default.Cloud,
-                iconTint = LuxuryMintGreen,
+                iconTint = lightAwareGreen,
                 title = "অনলাইন ক্লাউড সিঙ্ক",
                 subtitle = "সব সদস্যের ফোনে রিয়েল-টাইম ডাটাবেস সিঙ্ক",
                 onClick = {
@@ -256,7 +259,7 @@ fun MadrasaMenuSheet(
 
             MenuActionRow(
                 icon = Icons.Default.Settings,
-                iconTint = LuxuryBrightGold,
+                iconTint = lightAwareAccent,
                 title = if (isAdmin) "অ্যাডমিন সেটিংস ও মাদ্রাসা ছবি" else "অ্যাডমিন লগইন ও সেটিংস",
                 subtitle = if (isAdmin) "মাদ্রাসার আসল ছবি ও তথ্য পরিবর্তন করুন" else "পিন কোড দিয়ে অ্যাডমিন সুবিধা চালু করুন",
                 onClick = {
