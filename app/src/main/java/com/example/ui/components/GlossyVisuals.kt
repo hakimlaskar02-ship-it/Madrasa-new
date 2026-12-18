@@ -460,6 +460,7 @@ fun VibrantGradientActionCard(
 ) {
     val shape = RoundedCornerShape(18.dp)
     Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
             .shadow(
                 elevation = 10.dp,

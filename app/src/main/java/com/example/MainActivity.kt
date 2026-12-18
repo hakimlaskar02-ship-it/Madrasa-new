@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ui.components.AppBottomNavBar
 import com.example.ui.components.AppScreen
+import com.example.ui.components.HelicopterSalamOverlay
 import com.example.ui.components.ThemePickerDialog
 import com.example.ui.screens.AdminAuthDialog
 import com.example.ui.screens.CloudSyncDialog
@@ -78,6 +79,7 @@ fun MadrasaMainApp(
     var showQuickAddExpenseDialog by remember { mutableStateOf(false) }
     var showCloudSyncDialog by remember { mutableStateOf(false) }
     var showFullReportDialog by remember { mutableStateOf(false) }
+    var showHelicopterIntro by remember { mutableStateOf(true) }
 
     // Collect states
     val context = LocalContext.current
@@ -225,6 +227,14 @@ fun MadrasaMainApp(
                     }
                 }
             }
+        }
+
+        // 6-second VFX Helicopter Banner Intro flying over the whole app
+        if (showHelicopterIntro) {
+            HelicopterSalamOverlay(
+                onFinished = { showHelicopterIntro = false },
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
 

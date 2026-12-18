@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -59,6 +60,7 @@ import com.example.data.sync.CloudSyncStatus
 import com.example.ui.components.AppScreen
 import com.example.ui.components.BalanceHeroCard
 import com.example.ui.components.BengaliNumberUtils
+import com.example.ui.components.ChadaImamAnimatedCard
 import com.example.ui.components.CollectionProgressBarCard
 import com.example.ui.components.Extruded3DText
 import com.example.ui.components.GlossyGlowingCard
@@ -156,17 +158,19 @@ fun HomeScreen(
             item {
                 Column(modifier = Modifier.padding(horizontal = 14.dp)) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(86.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        VibrantGradientActionCard(
+                        ChadaImamAnimatedCard(
                             title = "চাঁদা দিন (QR)",
                             subtitle = "PhonePe • GPay • Paytm",
-                            icon = Icons.Default.QrCode2,
                             gradientColors = listOf(ActionGreenStart, ActionGreenEnd),
                             borderColor = Color(0xFF68EB9E),
                             modifier = Modifier
-                                .weight(1f)
+                                .weight(1.26f)
+                                .fillMaxHeight()
                                 .testTag("home_qr_button"),
                             onClick = onOpenQrDialog
                         )
@@ -178,7 +182,8 @@ fun HomeScreen(
                             gradientColors = listOf(ActionPurpleStart, ActionPurpleEnd),
                             borderColor = Color(0xFFBB8AFF),
                             modifier = Modifier
-                                .weight(1f)
+                                .weight(0.92f)
+                                .fillMaxHeight()
                                 .testTag("home_members_button"),
                             onClick = { onNavigateScreen(AppScreen.MEMBERS) }
                         )
